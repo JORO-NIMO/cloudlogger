@@ -1,19 +1,31 @@
 name = "serverless-logger-api"
 main = "src/index.js"
-compatibility_date = "2026-11-09"
+compatibility_date = "2026-12-06"
 
 # Secrets are NOT stored here. Set them with: npx wrangler secret put <NAME>
-#   HASHING_SECRET, CLIENT_API_TOKEN, WHOP_WEBHOOK_SECRET
-#   RESEND_API_KEY (optional — enables failure-alert emails)
+#   HASHING_SECRET, CLIENT_API_TOKEN
 
 [vars]
-# Where free users go to upgrade. Set this after creating your product in Whop,
-# e.g. WHOP_CHECKOUT_URL = "https://whop.com/checkout/xxxx"
-WHOP_CHECKOUT_URL = ""
-# Sender shown on alert emails. Use an address verified in your Resend account.
-ALERT_FROM_EMAIL = "CloudLogger <onboarding@resend.dev>"
+# Public dashboard URL used in alert emails and documentation links.
+APP_URL = "https://cloudlogger.safespaceshub.com"
+# Sender shown on failure-alert emails via Cloudflare Email Service.
+# Requires safespaceshub.com to be onboarded onto Cloudflare Email Sending.
+ALERT_FROM_EMAIL = "clogger@safespaceshub.com"
+ALERT_FROM_NAME = "CloudLogger"
 
-# Daily retention sweep: deletes activity older than each plan allows.
+# Workers Logs and automatic Traces for production observability.
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.1
+
+# Daily retention sweep: deletes logs older than 1 year, expired sessions, and old demo rows.
 [triggers]
 crons = ["17 3 * * *"]
 
@@ -21,3 +33,24 @@ crons = ["17 3 * * *"]
 binding = "DB"
 database_name = "production-logger-db"
 database_id = "869421f7-6db0-408c-a0d6-9cc3ecd778be"
+
+# Cloudflare Email Service binding (no third-party API keys needed).
+[[send_email]]
+name = "EMAIL"
+
+# Edge rate limiting for authentication/verification and log ingestion.
+[[ratelimits]]
+name = "AUTH_LIMITER"
+namespace_id = "1001"
+
+[ratelimits.simple]
+limit = 15
+period = 60
+
+[[ratelimits]]
+name = "INGEST_LIMITER"
+namespace_id = "1002"
+
+[ratelimits.simple]
+limit = 120
+period = 60

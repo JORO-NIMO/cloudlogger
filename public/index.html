@@ -10,7 +10,7 @@
     :root {
       --navy: #0a1931; --navy-2: #14294d; --orange: #ff6a00; --orange-text: #b93c00;
       --white: #ffffff; --soft: #f4f6fa; --line: #dbe1ec; --ink: #0a1931; --muted: #4a5a78;
-      --radius: 14px;
+      --danger: #b42318; --radius: 14px;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
@@ -31,6 +31,8 @@
     .btn-dark { background: var(--navy); color: var(--white); }
     .btn-dark:hover { background: var(--navy-2); }
     .btn-line { background: transparent; color: inherit; border-color: currentColor; }
+    .btn-danger { background: transparent; color: var(--danger); border-color: var(--danger); }
+    .btn-danger:hover { background: #fef3f2; }
     .btn-small { min-height: 40px; padding: 0 1rem; font-size: .92rem; }
     .btn[disabled] { opacity: .6; cursor: wait; }
 
@@ -59,7 +61,7 @@
 
     /* Dashboard */
     main.app { background: var(--soft); min-height: 70vh; padding: 2rem 0 3rem; }
-    .banner { background: var(--navy); color: var(--white); border-left: 6px solid var(--orange); border-radius: var(--radius); padding: .9rem 1.1rem; margin-bottom: 1.4rem; }
+    .banner { background: var(--navy); color: var(--white); border-left: 6px solid var(--orange); border-radius: var(--radius); padding: .9rem 1.1rem; margin-bottom: 1.4rem; display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
     .title-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
     .title-row h1 { margin: 0; font-size: 1.7rem; }
     .card { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2rem; margin-bottom: 1rem; }
@@ -78,19 +80,24 @@
     details { margin-top: .8rem; }
     summary { cursor: pointer; font-weight: 700; min-height: 32px; }
     pre { background: var(--navy); color: #fff; padding: .9rem; border-radius: 8px; overflow-x: auto; font-size: .82rem; }
-    .btn-row { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .9rem; }
+    .btn-row { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .9rem; align-items: center; }
     .msg { margin-top: .7rem; font-weight: 600; }
     .msg-bad { color: var(--orange-text); }
-    table { width: 100%; border-collapse: collapse; }
+    table { width: 100%; border-collapse: collapse; margin-top: .8rem; }
     .table-wrap { overflow-x: auto; }
     th { text-align: left; background: var(--navy); color: #fff; padding: .65rem .8rem; font-size: .85rem; white-space: nowrap; }
     td { padding: .65rem .8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
     .empty { color: var(--muted); padding: 1.2rem .2rem; }
+    .filters { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .9rem; align-items: center; }
+    .filters input, .filters select { min-height: 40px; padding: 0 .8rem; border: 2px solid var(--line); border-radius: 10px; font: inherit; color: var(--ink); background: var(--white); }
+    .filters input { flex: 1 1 180px; }
+    .meta-grid { display: grid; gap: .3rem; font-size: .84rem; color: var(--muted); margin-top: .4rem; }
+    .meta-grid code { background: var(--soft); color: var(--ink); padding: .1rem .35rem; border-radius: 4px; word-break: break-all; }
 
     /* Forms and dialog */
     label { display: block; font-weight: 700; margin: .9rem 0 .3rem; }
     input[type=text], input[type=email], input[type=password] { width: 100%; min-height: 46px; padding: 0 .9rem; border: 2px solid var(--line); border-radius: 10px; font: inherit; color: var(--ink); background: var(--white); }
-    input:focus { border-color: var(--orange); outline: none; }
+    input:focus, select:focus { border-color: var(--orange); outline: none; }
     .hint { color: var(--muted); font-size: .9rem; margin-top: .25rem; }
     dialog { border: none; border-radius: var(--radius); padding: 0; width: min(440px, 100% - 2rem); box-shadow: 0 20px 60px rgba(10,25,49,.4); }
     dialog::backdrop { background: rgba(10,25,49,.65); }
@@ -99,19 +106,6 @@
     .tab { flex: 1; min-height: 44px; border: 2px solid var(--line); background: var(--white); border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; color: var(--ink); }
     .tab[aria-selected=true] { background: var(--navy); color: var(--white); border-color: var(--navy); }
     .toast { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); background: var(--navy); color: #fff; padding: .8rem 1.2rem; border-radius: 999px; border: 2px solid var(--orange); z-index: 50; max-width: calc(100% - 2rem); text-align: center; }
-
-    /* Pricing, plan card and alerts */
-    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-top: .8rem; }
-    .plan-card { border: 2px solid var(--line); border-radius: var(--radius); padding: 1.3rem; background: var(--white); }
-    .plan-card h3 { margin: 0 0 .2rem; }
-    .plan-card .price { font-weight: 800; color: var(--orange-text); margin: 0 0 .6rem; }
-    .plan-card ul { margin: 0; padding-left: 1.1rem; }
-    .plan-card li { margin-bottom: .35rem; }
-    .plan-card-pro { border-color: var(--orange); }
-    .meter-row { margin-top: .8rem; }
-    .meter-label { display: flex; justify-content: space-between; gap: 1rem; font-size: .9rem; color: var(--muted); margin-bottom: .25rem; }
-    .meter { height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; }
-    .meter-fill { height: 100%; background: var(--orange); border-radius: 999px; }
     .alert-row { display: flex; gap: .5rem; margin-top: .5rem; flex-wrap: wrap; }
     .alert-row input { flex: 1 1 220px; }
 
@@ -153,12 +147,13 @@
   <div id="landing">
     <section class="pane pane-white">
       <div class="wrap">
-        <span class="eyebrow">Welcome</span>
+        <span class="eyebrow">Free &amp; Open Source</span>
         <h1>See what is happening on your website.</h1>
-        <p>CloudLogger keeps a simple diary of what happens on your website. You can see when someone places an order, signs up, or runs into a problem, all in one place. There is nothing complicated to learn. Add your website and we take care of the rest.</p>
+        <p>A private activity log for your websites, with failure alerts and one-way privacy hashing.</p>
         <div class="row">
           <button class="btn btn-primary" data-open="signup" type="button">Create an account</button>
           <button class="btn btn-dark" data-open="demo" type="button">Try the demo</button>
+          <a class="btn btn-line" href="https://github.com/JORO-NIMO/cloudlogger" target="_blank" rel="noopener noreferrer">GitHub</a>
         </div>
       </div>
     </section>
@@ -167,58 +162,26 @@
       <div class="wrap">
         <span class="eyebrow">How it works</span>
         <h2>Three easy steps</h2>
-        <p>First, create an account and add your website. Next, show us that the website is really yours by adding a short piece of text that only the owner can add. Then share a few lines with the person who looks after your website. From that moment, everything that happens appears on your page, newest first.</p>
+        <p>Add your website, verify ownership, and send events from your browser or server.</p>
       </div>
     </section>
 
     <section class="pane pane-navy">
       <div class="wrap">
-        <span class="eyebrow">Privacy and ownership</span>
-        <h2>Your visitors stay private. Your information stays yours.</h2>
-        <p>When your website tells us who did something, we scramble the person's name and internet address before saving anything. The scrambled version cannot be read or turned back into the original. We only record activity for websites that have been proven to belong to you. Nobody else can open your pages.</p>
-      </div>
-    </section>
-
-    <section class="pane pane-white">
-      <div class="wrap">
-        <span class="eyebrow">Pricing</span>
-        <h2>Start free. Upgrade when you grow.</h2>
-        <div class="plans">
-          <div class="plan-card">
-            <h3>Free</h3>
-            <p class="price">$0 forever</p>
-            <ul>
-              <li>1 website</li>
-              <li>1,000 activities each month</li>
-              <li>30 days of history</li>
-              <li>Email alerts when something fails</li>
-            </ul>
-          </div>
-          <div class="plan-card plan-card-pro">
-            <h3>Pro</h3>
-            <p class="price">$5 per month</p>
-            <ul>
-              <li>Up to 10 websites</li>
-              <li>50,000 activities each month</li>
-              <li>1 year of history</li>
-              <li>Everything in Free</li>
-            </ul>
-          </div>
-        </div>
-        <div class="row">
-          <button class="btn btn-primary" data-open="signup" type="button">Create an account</button>
-        </div>
+        <span class="eyebrow">Privacy</span>
+        <h2>Visitors stay private.</h2>
+        <p>Names and IP addresses are HMAC-SHA256 hashed before storage. Only verified websites you own can log.</p>
       </div>
     </section>
 
     <section class="pane pane-white">
       <div class="wrap">
         <span class="eyebrow">Get started</span>
-        <h2>Ready when you are.</h2>
-        <p>Create your account in under a minute. If you would rather look around first, open the demo to see how everything looks with example activity.</p>
+        <h2>Free forever. Open source.</h2>
         <div class="row">
           <button class="btn btn-primary" data-open="signup" type="button">Create an account</button>
-          <button class="btn btn-dark" data-open="login" type="button">Log in</button>
+          <button class="btn btn-dark" data-open="demo" type="button">Try the demo</button>
+          <a class="btn btn-line" href="https://github.com/JORO-NIMO/cloudlogger" target="_blank" rel="noopener noreferrer">GitHub</a>
         </div>
       </div>
     </section>
@@ -227,22 +190,30 @@
   <!-- ========== DASHBOARD ========== -->
   <main class="app hidden" id="app">
     <div class="wrap">
-      <div class="banner hidden" id="demoBanner" role="status">You are looking at a demo. The websites and activity below are examples, and nothing here is real. <button class="btn btn-primary btn-small" data-open="signup" type="button" style="margin-left:.4rem">Create an account</button></div>
+      <div class="banner hidden" id="demoBanner" role="status">
+        <span>Live demo sandbox.</span>
+        <div class="actions">
+          <button class="btn btn-primary btn-small" id="demoSendOkBtn" type="button">Send order</button>
+          <button class="btn btn-line btn-small" id="demoSendFailBtn" type="button">Send failure</button>
+          <a class="btn btn-line btn-small" href="https://github.com/JORO-NIMO/cloudlogger" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <button class="btn btn-primary btn-small" data-open="signup" type="button">Create an account</button>
+        </div>
+      </div>
 
       <div class="title-row">
-        <h1>Your websites</h1>
+        <h1 id="dashHeading">Your websites</h1>
         <button class="btn btn-primary" id="addSiteBtn" type="button">Add a website</button>
       </div>
 
-      <section class="card hidden" id="planCard" aria-label="Your plan">
-        <div class="site-head">
-          <div>
-            <h3 id="planName" style="margin:0;font-size:1.15rem">Plan</h3>
-            <div class="domain" id="planLimits"></div>
+      <section class="card hidden" id="accountCard" aria-label="Account API key">
+        <details id="apiKeyDetails" style="margin-top:0">
+          <summary>Account API key</summary>
+          <div class="copybox">
+            <code id="accountApiKey"></code>
+            <button class="btn btn-line btn-small" id="copyApiKeyBtn" type="button" style="color:var(--navy)">Copy</button>
+            <button class="btn btn-danger btn-small" id="rotateApiKeyBtn" type="button">Rotate</button>
           </div>
-          <a class="btn btn-primary btn-small hidden" id="upgradeBtn" target="_blank" rel="noopener noreferrer" href="#">Upgrade to Pro</a>
-        </div>
-        <div id="planMeters"></div>
+        </details>
       </section>
 
       <form class="card hidden" id="addSiteForm" novalidate>
@@ -251,7 +222,7 @@
         <input id="siteName" type="text" maxlength="80" autocomplete="off" required />
         <label for="siteDomain">Website address</label>
         <input id="siteDomain" type="text" inputmode="url" autocomplete="off" required />
-        <p class="hint">For example: mysite.com</p>
+        <p class="hint">Example: mysite.com</p>
         <p class="msg msg-bad hidden" id="addSiteError" role="alert"></p>
         <div class="btn-row">
           <button class="btn btn-primary" type="submit">Add website</button>
@@ -266,7 +237,21 @@
           <h2 id="activityTitle" style="font-size:1.2rem;margin:0">Activity</h2>
           <button class="btn btn-dark btn-small" id="refreshBtn" type="button">Refresh</button>
         </div>
+        <form class="filters hidden" id="filterForm">
+          <input id="filterQuery" type="text" placeholder="Search…" aria-label="Search activity" />
+          <input id="filterModule" type="text" placeholder="Area" aria-label="Filter by area" />
+          <select id="filterStatus" aria-label="Filter by result">
+            <option value="">All results</option>
+            <option value="failure">Failures</option>
+            <option value="success">Success</option>
+          </select>
+          <button class="btn btn-primary btn-small" type="submit">Filter</button>
+          <button class="btn btn-line btn-small" id="clearFiltersBtn" type="button">Clear</button>
+        </form>
         <div class="table-wrap" id="activityBody"></div>
+        <div class="btn-row hidden" id="loadMoreRow">
+          <button class="btn btn-line btn-small" id="loadMoreBtn" type="button">Load older</button>
+        </div>
       </section>
     </div>
   </main>
@@ -298,7 +283,8 @@
   <footer class="site">
     <div class="wrap fbottom">
       <span class="fbrand">CloudLogger</span>
-      <nav aria-label="Legal">
+      <nav aria-label="Links">
+        <a href="https://github.com/JORO-NIMO/cloudlogger" target="_blank" rel="noopener noreferrer">GitHub</a><span>•</span>
         <a href="https://safespaceshub.com/terms">Terms and Conditions</a><span>•</span>
         <a href="https://safespaceshub.com/cookies">Cookie Policies</a>
       </nav>
@@ -308,31 +294,24 @@
   <script>
     (function () {
       'use strict';
-      var API = 'https://serverless-logger-api.joronimoamanya.workers.dev';
+      var isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      var API = isLocal
+        ? 'http://127.0.0.1:8787'
+        : 'https://serverless-logger-api.joronimoamanya.workers.dev';
+      var FAILURE_RE = /fail|error|denied|invalid|declin|crash|timeout/i;
       var $ = function (id) { return document.getElementById(id); };
       var state = {
         token: localStorage.getItem('cl_token'),
         email: localStorage.getItem('cl_email'),
-        demo: false, sites: [], activeSite: null, authMode: 'login', billing: null
+        apiKey: null,
+        demo: false,
+        sites: [],
+        activeSite: null,
+        activityRows: [],
+        nextCursor: null,
+        authMode: 'login'
       };
 
-      // ---- Example content, shown only in the demo ----
-      var DEMO_SITES = [
-        { id: 'demo-1', name: 'Example Shop', domain: 'exampleshop.com', verified: true, project_id: 'demo-1' },
-        { id: 'demo-2', name: 'Example Blog', domain: 'exampleblog.com', verified: false, project_id: 'demo-2', verify_token: 'example-code-only' }
-      ];
-      function demoActivity() {
-        var now = Date.now(), m = 60000;
-        return [
-          { at: now - 2 * m, area: 'Checkout', what: 'Order placed', result: 'Success' },
-          { at: now - 9 * m, area: 'Sign up', what: 'New account created', result: 'Success' },
-          { at: now - 21 * m, area: 'Checkout', what: 'Payment declined', result: 'Failed' },
-          { at: now - 55 * m, area: 'Sign in', what: 'Visitor signed in', result: 'Success' },
-          { at: now - 130 * m, area: 'Contact form', what: 'Message sent', result: 'Success' }
-        ];
-      }
-
-      // ---- Small helpers (all page text is set with textContent, never as HTML) ----
       function el(tag, props, kids) {
         var node = document.createElement(tag);
         Object.keys(props || {}).forEach(function (k) {
@@ -350,15 +329,21 @@
       }
       function copyText(text) {
         var done = function () { toast('Copied'); };
-        if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done, function () { toast('Please copy it by hand'); }); return; }
+        if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done, function () { toast('Copy manually'); }); return; }
         var ta = el('textarea', { 'aria-hidden': 'true' }); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
         document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); done(); } catch (e) { toast('Please copy it by hand'); }
+        try { document.execCommand('copy'); done(); } catch (e) { toast('Copy manually'); }
         document.body.removeChild(ta);
       }
       function whenText(value) {
-        var d = typeof value === 'number' ? new Date(value) : new Date(String(value).replace(' ', 'T') + 'Z');
-        return isNaN(d) ? '' : d.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+        if (!value) return '';
+        var d = typeof value === 'number' ? new Date(value) : new Date(String(value).replace(' ', 'T') + (String(value).endsWith('Z') ? '' : 'Z'));
+        return isNaN(d) ? String(value) : d.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+      }
+      function prettyPayload(raw) {
+        if (!raw) return '{}';
+        if (typeof raw === 'object') return JSON.stringify(raw, null, 2);
+        try { return JSON.stringify(JSON.parse(raw), null, 2); } catch (e) { return String(raw); }
       }
 
       async function request(path, opts) {
@@ -369,16 +354,16 @@
         try {
           res = await fetch(API + path, { method: opts.method || 'GET', headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
         } catch (e) {
-          throw new Error('We cannot reach CloudLogger right now. Please check your connection and try again.');
+          throw new Error('Cannot reach CloudLogger right now.');
         }
         var data = null;
         try { data = await res.json(); } catch (e) { /* empty body */ }
-        if (res.status === 401 && opts.auth !== false) { signOut(); throw new Error('Please log in again.'); }
-        if (!res.ok) throw new Error((data && data.error) || 'Something went wrong. Please try again.');
+        if (res.status === 401 && opts.auth !== false) { clearSessionLocal(); throw new Error('Please log in again.'); }
+        if (!res.ok) throw new Error((data && data.error) || 'Request failed.');
+        if (opts.withHeaders) return { data: data, headers: res.headers };
         return data;
       }
 
-      // ---- Screens ----
       function showScreen() {
         var inApp = state.demo || !!state.token;
         $('landing').classList.toggle('hidden', inApp);
@@ -388,24 +373,88 @@
         $('whoLabel').textContent = state.token ? state.email : 'Demo';
         $('logoutBtn').textContent = state.demo ? 'Leave demo' : 'Log out';
         $('demoBanner').classList.toggle('hidden', !state.demo);
+        $('addSiteBtn').classList.toggle('hidden', state.demo);
+        $('dashHeading').textContent = state.demo ? 'Demo' : 'Your websites';
         if (state.demo) $('actionsOut').classList.add('hidden');
-        renderPlanCard();
+        renderApiKey();
         window.scrollTo(0, 0);
       }
-      function signOut() {
+
+      function clearSessionLocal() {
         localStorage.removeItem('cl_token'); localStorage.removeItem('cl_email');
-        state.token = null; state.email = null; state.demo = false; state.sites = []; state.activeSite = null; state.billing = null;
+        state.token = null; state.email = null; state.apiKey = null;
+        state.demo = false; state.sites = []; state.activeSite = null;
+        state.activityRows = []; state.nextCursor = null;
         $('activityCard').classList.add('hidden');
         showScreen();
       }
-      function enterDemo() {
-        state.demo = true; state.sites = DEMO_SITES; state.activeSite = null;
-        showScreen(); renderSites(); $('activityCard').classList.add('hidden');
+
+      async function signOut() {
+        if (!state.demo && state.token) {
+          try { await request('/v1/auth/logout', { method: 'POST' }); } catch (e) { /* best effort */ }
+        }
+        clearSessionLocal();
       }
 
-      // ---- Sites ----
+      async function enterDemo() {
+        state.demo = true; state.sites = []; state.activeSite = null;
+        showScreen();
+        $('sitesList').replaceChildren(el('p', { class: 'empty', text: 'Loading demo…' }));
+        try {
+          var data = await request('/v1/demo', { auth: false });
+          state.sites = [data.site];
+          renderSites();
+          state.activeSite = data.site;
+          state.activityRows = data.logs || [];
+          state.nextCursor = null;
+          $('activityTitle').textContent = 'Activity — ' + data.site.name;
+          $('activityCard').classList.remove('hidden');
+          $('filterForm').classList.add('hidden');
+          $('loadMoreRow').classList.add('hidden');
+          renderActivityTable(state.activityRows);
+        } catch (e) {
+          $('sitesList').replaceChildren(el('p', { class: 'msg msg-bad', text: e.message }));
+        }
+      }
+
+      async function sendDemoEvent(isFail) {
+        var payload = isFail
+          ? { module_name: 'Checkout', event_type: 'PAYMENT', action: 'Payment declined', status: 'FAILED', actor: 'visitor@example.com', payload: { code: 'card_declined' } }
+          : { module_name: 'Checkout', event_type: 'ORDER', action: 'Order placed', status: 'SUCCESS', actor: 'buyer@example.com', payload: { order_id: 'ord_' + Math.floor(1000 + Math.random() * 9000), total_usd: 29 } };
+        try {
+          await request('/v1/demo/event', { method: 'POST', auth: false, body: payload });
+          toast(isFail ? 'Failure recorded.' : 'Order recorded.');
+          await enterDemo();
+        } catch (e) { toast(e.message); }
+      }
+
+      async function loadAccountData() {
+        if (state.demo || !state.token) return;
+        await Promise.all([loadMe(), loadSites()]);
+      }
+
+      async function loadMe() {
+        try {
+          var data = await request('/v1/auth/me');
+          state.apiKey = data.user && data.user.api_key ? data.user.api_key : null;
+          if (data.user && data.user.email) {
+            state.email = data.user.email;
+            localStorage.setItem('cl_email', state.email);
+            $('whoLabel').textContent = state.email;
+          }
+          renderApiKey();
+        } catch (e) { /* handled */ }
+      }
+
+      function renderApiKey() {
+        var card = $('accountCard');
+        if (state.demo || !state.token || !state.apiKey) { card.classList.add('hidden'); return; }
+        card.classList.remove('hidden');
+        $('accountApiKey').textContent = state.apiKey;
+      }
+
       async function loadSites() {
-        $('sitesList').replaceChildren(el('p', { class: 'empty', text: 'Loading your websites…' }));
+        $('sitesList').replaceChildren(el('p', { class: 'empty', text: 'Loading…' }));
         try {
           var data = await request('/v1/sites');
           state.sites = data.sites || [];
@@ -413,56 +462,17 @@
         } catch (e) { $('sitesList').replaceChildren(el('p', { class: 'msg msg-bad', text: e.message })); }
       }
 
-      // ---- Plan and usage ----
-      function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-
-      async function loadBilling() {
-        if (state.demo || !state.token) { state.billing = null; renderPlanCard(); return; }
-        try { state.billing = await request('/v1/billing/status'); } catch (e) { state.billing = null; }
-        renderPlanCard();
-      }
-
-      function meterRow(label, used, max) {
-        var pct = max ? Math.min(100, Math.round(used / max * 100)) : 0;
-        return el('div', { class: 'meter-row' }, [
-          el('div', { class: 'meter-label' }, [
-            el('span', { text: label }),
-            el('span', { text: fmt(used) + ' of ' + fmt(max) })
-          ]),
-          el('div', { class: 'meter' }, [el('div', { class: 'meter-fill', style: 'width:' + pct + '%' })])
-        ]);
-      }
-
-      function renderPlanCard() {
-        var card = $('planCard');
-        var b = state.billing;
-        if (state.demo || !state.token || !b || !b.limits) { card.classList.add('hidden'); return; }
-        card.classList.remove('hidden');
-        var pro = b.plan !== 'free';
-        $('planName').textContent = pro ? 'Pro plan' : 'Free plan';
-        var retention = b.limits.retention_days >= 365 ? '1 year' : b.limits.retention_days + ' days';
-        $('planLimits').textContent = b.limits.sites + (b.limits.sites === 1 ? ' website · ' : ' websites · ') +
-          fmt(b.limits.logs_per_month) + ' activities per month · ' + retention + ' of history';
-        var up = $('upgradeBtn');
-        if (!pro && b.checkout_url) { up.href = b.checkout_url; up.classList.remove('hidden'); }
-        else up.classList.add('hidden');
-        $('planMeters').replaceChildren(
-          meterRow('Websites', b.usage.sites, b.limits.sites),
-          meterRow('Activities this month', b.usage.logs_this_month, b.limits.logs_per_month)
-        );
-      }
-
       function renderSites() {
         var list = $('sitesList');
         if (!state.sites.length) {
-          list.replaceChildren(el('div', { class: 'card' }, [el('p', { class: 'empty', text: 'You have not added a website yet. Choose “Add a website” to begin.' })]));
+          list.replaceChildren(el('div', { class: 'card' }, [el('p', { class: 'empty', text: 'No websites yet.' })]));
           return;
         }
         list.replaceChildren.apply(list, state.sites.map(siteCard));
       }
 
       function siteCard(site) {
-        var badge = el('span', { class: 'badge ' + (site.verified ? 'badge-ok' : 'badge-wait'), text: site.verified ? 'Verified' : 'Waiting for verification' });
+        var badge = el('span', { class: 'badge ' + (site.verified ? 'badge-ok' : 'badge-wait'), text: site.verified ? 'Verified' : 'Unverified' });
         var card = el('article', { class: 'card' }, [
           el('div', { class: 'site-head' }, [
             el('div', {}, [el('h3', { text: site.name }), el('div', { class: 'domain', text: site.domain })]),
@@ -475,22 +485,24 @@
           var meta = '<meta name="cloudlogger-verify" content="' + site.verify_token + '">';
           var fileUrl = site.domain + '/.well-known/cloudlogger-verify.txt';
           card.appendChild(el('div', { class: 'steps' }, [
-            el('strong', { text: 'Show us this website is yours' }),
+            el('strong', { text: 'Verify ownership' }),
             el('ol', {}, [
-              el('li', {}, [el('span', { text: 'Ask whoever manages your website to add this line to the top of your home page:' }),
-                el('div', { class: 'copybox' }, [el('code', { text: meta }), copyButton(meta)])]),
-              el('li', {}, [el('span', { text: 'Or, if that is easier, create a plain text file at ' + fileUrl + ' that contains only this code:' }),
-                el('div', { class: 'copybox' }, [el('code', { text: site.verify_token }), copyButton(site.verify_token)])]),
-              el('li', { text: 'Choose “Check now”. We will look for it and mark your website as verified.' })
+              el('li', {}, [el('span', { text: 'Meta tag:' }), el('div', { class: 'copybox' }, [el('code', { text: meta }), copyButton(meta)])]),
+              el('li', {}, [el('span', { text: 'Or file at ' + fileUrl + ':' }), el('div', { class: 'copybox' }, [el('code', { text: site.verify_token }), copyButton(site.verify_token)])]),
+              el('li', { text: 'Click “Check now”.' })
             ])
           ]));
           var check = el('button', { class: 'btn btn-primary btn-small', type: 'button', text: 'Check now' });
           check.addEventListener('click', function () { verifySite(site, check, msg); });
-          card.appendChild(el('div', { class: 'btn-row' }, [check]));
+          var rowKids = [check];
+          if (!state.demo) rowKids.push(deleteSiteButton(site));
+          card.appendChild(el('div', { class: 'btn-row' }, rowKids));
         } else {
           var view = el('button', { class: 'btn btn-dark btn-small', type: 'button', text: 'View activity' });
           view.addEventListener('click', function () { openActivity(site); });
-          card.appendChild(el('div', { class: 'btn-row' }, [view]));
+          var rowKidsOk = [view];
+          if (!state.demo) rowKidsOk.push(deleteSiteButton(site));
+          card.appendChild(el('div', { class: 'btn-row' }, rowKidsOk));
           if (!state.demo) {
             card.appendChild(alertsBlock(site));
             card.appendChild(developerNotes(site));
@@ -500,6 +512,24 @@
         return card;
       }
 
+      function deleteSiteButton(site) {
+        var del = el('button', { class: 'btn btn-danger btn-small', type: 'button', text: 'Delete' });
+        del.addEventListener('click', async function () {
+          if (!confirm('Delete "' + site.name + '" and its logs?')) return;
+          del.disabled = true;
+          try {
+            await request('/v1/sites/' + encodeURIComponent(site.id), { method: 'DELETE' });
+            if (state.activeSite && state.activeSite.id === site.id) {
+              state.activeSite = null;
+              $('activityCard').classList.add('hidden');
+            }
+            toast('Deleted.');
+            await loadSites();
+          } catch (e) { toast(e.message); del.disabled = false; }
+        });
+        return del;
+      }
+
       function copyButton(text) {
         var b = el('button', { class: 'btn btn-line btn-small', type: 'button', text: 'Copy', style: 'color:var(--navy)' });
         b.addEventListener('click', function () { copyText(text); });
@@ -507,100 +537,169 @@
       }
 
       function alertsBlock(site) {
-        var input = el('input', { type: 'email', placeholder: 'you@example.com', value: site.alert_email || '', 'aria-label': 'Email address for failure alerts' });
+        var input = el('input', { type: 'email', placeholder: 'you@example.com', value: site.alert_email || '', 'aria-label': 'Alert email' });
         var msg = el('p', { class: 'msg hidden', role: 'status' });
         var save = el('button', { class: 'btn btn-primary btn-small', type: 'button', text: 'Save' });
+        var testBtn = el('button', { class: 'btn btn-dark btn-small', type: 'button', text: 'Send test' });
         var off = el('button', { class: 'btn btn-line btn-small', type: 'button', text: 'Turn off' });
+        if (!site.alert_email) testBtn.classList.add('hidden');
+
         async function setAlert(email, note) {
-          save.disabled = true; off.disabled = true; msg.className = 'msg hidden';
+          save.disabled = true; off.disabled = true; testBtn.disabled = true; msg.className = 'msg hidden';
           try {
             await request('/v1/sites/' + encodeURIComponent(site.id) + '/alerts', { method: 'POST', body: { email: email } });
             toast(note);
             await loadSites();
           } catch (e) { msg.textContent = e.message; msg.className = 'msg msg-bad'; }
-          save.disabled = false; off.disabled = false;
+          save.disabled = false; off.disabled = false; testBtn.disabled = false;
         }
-        save.addEventListener('click', function () { setAlert(input.value.trim(), 'Alerts saved.'); });
-        off.addEventListener('click', function () { input.value = ''; setAlert('', 'Alerts turned off.'); });
-        return el('details', {}, [
-          el('summary', { text: site.alert_email ? 'Failure alerts → ' + site.alert_email : 'Email me when something fails' }),
-          el('p', { class: 'hint', text: 'When an activity on this website fails, we email this address. At most one email every 30 minutes.' }),
+        save.addEventListener('click', function () { setAlert(input.value.trim(), 'Saved.'); });
+        off.addEventListener('click', function () { input.value = ''; setAlert('', 'Alerts off.'); });
+        testBtn.addEventListener('click', async function () {
+          testBtn.disabled = true; msg.className = 'msg hidden';
+          try {
+            await request('/v1/sites/' + encodeURIComponent(site.id) + '/alerts/test', { method: 'POST' });
+            toast('Test email sent.');
+            await loadSites();
+          } catch (e) { msg.textContent = e.message; msg.className = 'msg msg-bad'; }
+          testBtn.disabled = false;
+        });
+
+        var kids = [
+          el('summary', { text: site.alert_email ? 'Alerts → ' + site.alert_email : 'Failure alerts' }),
           el('div', { class: 'alert-row' }, [input]),
-          el('div', { class: 'btn-row' }, [save, off]),
+          el('div', { class: 'btn-row' }, [save, testBtn, off]),
           msg
-        ]);
+        ];
+        if (site.last_alert_error) {
+          kids.push(el('p', { class: 'msg msg-bad', text: 'Error: ' + site.last_alert_error }));
+        }
+        return el('details', {}, kids);
       }
 
       function developerNotes(site) {
-        var code = 'fetch("' + API + '/v1/logs", {\n  method: "POST",\n  headers: {\n    "Authorization": "Bearer ' + site.ingest_key +
+        var browserCode = 'fetch("' + API + '/v1/logs", {\n  method: "POST",\n  headers: {\n    "Authorization": "Bearer ' + site.ingest_key +
           '",\n    "Content-Type": "application/json"\n  },\n  body: JSON.stringify({\n    project_id: "' + site.project_id +
-          '",\n    module_name: "AREA_NAME",\n    action: "WHAT_HAPPENED",\n    status: "SUCCESS"\n  })\n});';
+          '",\n    module_name: "Checkout",\n    action: "Order placed",\n    status: "SUCCESS"\n  })\n});';
+        var serverCode = 'curl -X POST "' + API + '/v1/logs" \\\n  -H "Authorization: Bearer ' + (site.server_key || 'ROTATE_TO_GENERATE') +
+          '" \\\n  -H "Content-Type: application/json" \\\n  -d \'{"project_id":"' + site.project_id +
+          '","module_name":"Billing","action":"Event","status":"SUCCESS"}\'';
+
+        var rotateBtn = el('button', { class: 'btn btn-danger btn-small', type: 'button', text: 'Rotate keys' });
+        rotateBtn.addEventListener('click', async function () {
+          if (!confirm('Rotate keys for "' + site.name + '"?')) return;
+          rotateBtn.disabled = true;
+          try {
+            await request('/v1/sites/' + encodeURIComponent(site.id) + '/rotate-key', { method: 'POST' });
+            toast('Keys rotated.');
+            await loadSites();
+          } catch (e) { toast(e.message); rotateBtn.disabled = false; }
+        });
+
         return el('details', {}, [
-          el('summary', { text: 'For your web developer' }),
-          el('p', { class: 'hint', text: 'Share this with the person who builds your website. It sends one activity to CloudLogger. Replace AREA_NAME and WHAT_HAPPENED with short words that describe the moment.' }),
-          el('pre', {}, [el('code', { text: code })]),
-          el('div', { class: 'btn-row' }, [copyButton(code)])
+          el('summary', { text: 'Integration snippets' }),
+          el('p', { class: 'hint', text: 'Browser (origin-locked):' }),
+          el('pre', {}, [el('code', { text: browserCode })]),
+          el('div', { class: 'btn-row' }, [copyButton(browserCode)]),
+          el('p', { class: 'hint', text: 'Server / CLI:' }),
+          el('pre', {}, [el('code', { text: serverCode })]),
+          el('div', { class: 'btn-row' }, [copyButton(serverCode), rotateBtn])
         ]);
       }
 
       async function verifySite(site, button, msg) {
-        if (state.demo) { toast('Create an account to verify your own website.'); return; }
+        if (state.demo) { toast('Create an account first.'); return; }
         button.disabled = true; button.textContent = 'Checking…'; msg.className = 'msg hidden';
         try {
           var data = await request('/v1/sites/' + encodeURIComponent(site.id) + '/verify', { method: 'POST' });
-          if (data.verified) { toast('Your website is verified.'); await loadSites(); return; }
+          if (data.verified) { toast('Verified.'); await loadSites(); return; }
           msg.textContent = data.message; msg.className = 'msg msg-bad';
         } catch (e) { msg.textContent = e.message; msg.className = 'msg msg-bad'; }
         button.disabled = false; button.textContent = 'Check now';
       }
 
-      // ---- Activity ----
       async function openActivity(site) {
         state.activeSite = site;
-        $('activityTitle').textContent = 'Activity for ' + site.name;
+        state.activityRows = [];
+        state.nextCursor = null;
+        $('activityTitle').textContent = 'Activity — ' + site.name;
         $('activityCard').classList.remove('hidden');
-        await refreshActivity();
+        $('filterForm').classList.toggle('hidden', state.demo);
+        await refreshActivity(false);
         $('activityCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
 
-      async function refreshActivity() {
+      async function refreshActivity(append) {
         var site = state.activeSite; if (!site) return;
         var body = $('activityBody');
-        var rows;
-        if (state.demo) {
-          rows = demoActivity().map(function (r) { return { when: whenText(r.at), area: r.area, what: r.what, result: r.result }; });
-        } else {
+        if (state.demo) { await enterDemo(); return; }
+
+        if (!append) {
+          state.activityRows = [];
+          state.nextCursor = null;
           body.replaceChildren(el('p', { class: 'empty', text: 'Loading…' }));
-          try {
-            var data = await request('/v1/logs?project_id=' + encodeURIComponent(site.project_id));
-            rows = data.map(function (r) { return { when: whenText(r.created_at), area: r.module_name, what: r.action, result: r.status }; });
-          } catch (e) { body.replaceChildren(el('p', { class: 'msg msg-bad', text: e.message })); return; }
         }
+
+        var qs = new URLSearchParams({ project_id: site.project_id, limit: '50' });
+        var q = $('filterQuery').value.trim();
+        var mod = $('filterModule').value.trim();
+        var st = $('filterStatus').value;
+        if (q) qs.set('q', q);
+        if (mod) qs.set('module_name', mod);
+        if (st) qs.set('status', st);
+        if (append && state.nextCursor) qs.set('before', state.nextCursor);
+
+        try {
+          var res = await request('/v1/logs?' + qs.toString(), { withHeaders: true });
+          var rows = Array.isArray(res.data) ? res.data : [];
+          state.activityRows = append ? state.activityRows.concat(rows) : rows;
+          state.nextCursor = res.headers.get('X-Next-Cursor');
+          renderActivityTable(state.activityRows);
+          $('loadMoreRow').classList.toggle('hidden', !state.nextCursor);
+        } catch (e) {
+          body.replaceChildren(el('p', { class: 'msg msg-bad', text: e.message }));
+          $('loadMoreRow').classList.add('hidden');
+        }
+      }
+
+      function renderActivityTable(rows) {
+        var body = $('activityBody');
         if (!rows.length) {
-          body.replaceChildren(el('p', { class: 'empty', text: 'Nothing has been recorded yet. Once your website sends its first activity, it will appear here.' }));
+          body.replaceChildren(el('p', { class: 'empty', text: 'No activity yet.' }));
           return;
         }
         var table = el('table', {}, [
-          el('thead', {}, [el('tr', {}, ['When', 'Area', 'What happened', 'Result'].map(function (h) { return el('th', { scope: 'col', text: h }); }))]),
+          el('thead', {}, [el('tr', {}, ['When', 'Area', 'What happened', 'Result', 'Details'].map(function (h) { return el('th', { scope: 'col', text: h }); }))]),
           el('tbody', {}, rows.map(function (r) {
-            var bad = /fail|error|denied|invalid|declin/i.test(r.result);
+            var bad = FAILURE_RE.test(r.status);
+            var detailKids = [
+              el('summary', { text: 'Inspect' }),
+              el('div', { class: 'meta-grid' }, [
+                el('div', {}, [el('strong', { text: 'Type: ' }), el('code', { text: r.event_type || 'INFO' })]),
+                r.actor_hash ? el('div', {}, [el('strong', { text: 'Actor: ' }), el('code', { text: r.actor_hash.slice(0, 16) + '…' })]) : null,
+                r.ip_hash ? el('div', {}, [el('strong', { text: 'IP: ' }), el('code', { text: r.ip_hash.slice(0, 16) + '…' })]) : null
+              ]),
+              el('pre', {}, [el('code', { text: prettyPayload(r.payload) })])
+            ];
             return el('tr', {}, [
-              el('td', { text: r.when }), el('td', { text: r.area }), el('td', { text: r.what }),
-              el('td', {}, [el('span', { class: 'badge ' + (bad ? 'badge-problem' : 'badge-ok'), text: r.result })])
+              el('td', { text: whenText(r.created_at) }),
+              el('td', { text: r.module_name }),
+              el('td', { text: r.action }),
+              el('td', {}, [el('span', { class: 'badge ' + (bad ? 'badge-problem' : 'badge-ok'), text: r.status })]),
+              el('td', {}, [el('details', { style: 'margin-top:0' }, detailKids)])
             ]);
           }))
         ]);
         body.replaceChildren(table);
       }
 
-      // ---- Add a website ----
       function setAddFormOpen(open) {
         $('addSiteForm').classList.toggle('hidden', !open);
         $('addSiteError').classList.add('hidden');
         if (open) $('siteName').focus();
       }
       $('addSiteBtn').addEventListener('click', function () {
-        if (state.demo) { toast('Create an account to add your own website.'); return; }
+        if (state.demo) { toast('Create an account first.'); return; }
         setAddFormOpen($('addSiteForm').classList.contains('hidden'));
       });
       $('cancelAddSite').addEventListener('click', function () { setAddFormOpen(false); });
@@ -609,20 +708,38 @@
         var err = $('addSiteError'); err.classList.add('hidden');
         try {
           await request('/v1/sites', { method: 'POST', body: { name: $('siteName').value, domain: $('siteDomain').value } });
-          $('addSiteForm').reset(); setAddFormOpen(false); await loadSites(); await loadBilling();
-          toast('Website added. Now show us it is yours.');
+          $('addSiteForm').reset(); setAddFormOpen(false); await loadSites();
+          toast('Website added.');
         } catch (ex) { err.textContent = ex.message; err.classList.remove('hidden'); }
       });
-      $('refreshBtn').addEventListener('click', function () { refreshActivity(); loadBilling(); });
 
-      // ---- Sign in / create account ----
+      $('refreshBtn').addEventListener('click', function () { refreshActivity(false); });
+      $('filterForm').addEventListener('submit', function (e) { e.preventDefault(); refreshActivity(false); });
+      $('clearFiltersBtn').addEventListener('click', function () {
+        $('filterQuery').value = ''; $('filterModule').value = ''; $('filterStatus').value = '';
+        refreshActivity(false);
+      });
+      $('loadMoreBtn').addEventListener('click', function () { refreshActivity(true); });
+      $('copyApiKeyBtn').addEventListener('click', function () { if (state.apiKey) copyText(state.apiKey); });
+      $('rotateApiKeyBtn').addEventListener('click', async function () {
+        if (!confirm('Rotate your account API key?')) return;
+        try {
+          var data = await request('/v1/auth/rotate-key', { method: 'POST' });
+          state.apiKey = data.api_key;
+          renderApiKey();
+          toast('API key rotated.');
+        } catch (e) { toast(e.message); }
+      });
+      $('demoSendOkBtn').addEventListener('click', function () { sendDemoEvent(false); });
+      $('demoSendFailBtn').addEventListener('click', function () { sendDemoEvent(true); });
+
       var dlg = $('authDialog');
       function setAuthMode(mode) {
         state.authMode = mode;
         var signup = mode === 'signup';
         $('tabLogin').setAttribute('aria-selected', String(!signup));
         $('tabSignup').setAttribute('aria-selected', String(signup));
-        $('authSubmit').textContent = signup ? 'Create my account' : 'Log in';
+        $('authSubmit').textContent = signup ? 'Create account' : 'Log in';
         $('pwHint').classList.toggle('hidden', !signup);
         $('authPassword').setAttribute('autocomplete', signup ? 'new-password' : 'current-password');
         $('authError').classList.add('hidden');
@@ -643,14 +760,13 @@
         try {
           var path = state.authMode === 'signup' ? '/v1/auth/register' : '/v1/auth/login';
           var data = await request(path, { method: 'POST', auth: false, body: { email: $('authEmail').value, password: $('authPassword').value } });
-          state.token = data.token; state.email = data.user.email; state.demo = false;
+          state.token = data.token; state.email = data.user.email; state.apiKey = data.api_key || null; state.demo = false;
           localStorage.setItem('cl_token', state.token); localStorage.setItem('cl_email', state.email);
-          dlg.close(); showScreen(); await loadSites(); await loadBilling();
+          dlg.close(); showScreen(); await loadAccountData();
         } catch (ex) { err.textContent = ex.message; err.classList.remove('hidden'); }
         btn.disabled = false;
       });
 
-      // ---- Wire up buttons ----
       $('loginBtn').addEventListener('click', function () { openAuth('login'); });
       $('signupBtn').addEventListener('click', function () { openAuth('signup'); });
       $('demoBtn').addEventListener('click', enterDemo);
@@ -663,7 +779,7 @@
       });
 
       showScreen();
-      if (state.token) loadSites();
+      if (state.token) loadAccountData();
     })();
   </script>
 </body>

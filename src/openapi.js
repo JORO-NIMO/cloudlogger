@@ -7,9 +7,9 @@ export function openApiSpec(origin) {
     openapi: "3.0.3",
     info: {
       title: "CloudLogger API",
-      version: "2.0.0",
+      version: "2.1.0",
       description:
-        "Record and read activity for websites you own. A website must be verified before it can record activity."
+        "Free, open-source activity logging for websites you own. A website must be verified before it can record activity."
     },
     servers: [{ url: origin }],
     components: {
@@ -18,7 +18,7 @@ export function openApiSpec(origin) {
           type: "http",
           scheme: "bearer",
           description:
-            "Account key (cl_live_...) for everything, or a site key (cl_site_...) which can only record activity for its own verified site."
+            "Session token (cl_sess_...), Account API key (cl_live_...), Browser site key (cl_site_..., origin-locked), or Server site key (cl_srv_...)."
         }
       },
       schemas: {
@@ -32,8 +32,10 @@ export function openApiSpec(origin) {
             domain: { type: "string" },
             verified: { type: "boolean" },
             verify_token: { type: "string" },
-            ingest_key: { type: "string" },
+            ingest_key: { type: "string", description: "Browser-only key (origin-locked to this domain)" },
+            server_key: { type: "string", nullable: true, description: "Backend/CLI ingestion key (no Origin required)" },
             alert_email: { type: "string", nullable: true, description: "Where failure alerts are sent (null = off)" },
+            last_alert_error: { type: "string", nullable: true, description: "Last alert email delivery error, if any" },
             created_at: { type: "string" }
           }
         },
@@ -56,7 +58,7 @@ export function openApiSpec(origin) {
               type: "object",
               properties: { ip_address: { type: "string", description: "Stored only as a one-way hash." } }
             },
-            payload: { type: "object", description: "Extra details (up to 8 KB)." }
+            payload: { type: "object", description: "Extra details (up to 8 KB; actor/ip_address stripped recursively)." }
           }
         }
       }
@@ -66,14 +68,35 @@ export function openApiSpec(origin) {
         post: {
           summary: "Create an account",
           requestBody: { required: true, ...json({ $ref: "#/components/schemas/Credentials" }) },
-          responses: { 200: { description: "Account created; returns the account key as token" }, 400: err, 409: err }
+          responses: { 200: { description: "Account created; returns a 30-day session token and account API key" }, 400: err, 409: err, 429: err }
         }
       },
       "/v1/auth/login": {
         post: {
           summary: "Log in",
           requestBody: { required: true, ...json({ $ref: "#/components/schemas/Credentials" }) },
-          responses: { 200: { description: "Returns the account key as token" }, 401: err }
+          responses: { 200: { description: "Returns a 30-day session token and account API key" }, 401: err, 429: err }
+        }
+      },
+      "/v1/auth/logout": {
+        post: {
+          summary: "Revoke the current session token",
+          security: bearer,
+          responses: { 200: { description: "Logged out" }, 401: err }
+        }
+      },
+      "/v1/auth/me": {
+        get: {
+          summary: "Read current account info and API key",
+          security: bearer,
+          responses: { 200: { description: "Account details" }, 401: err }
+        }
+      },
+      "/v1/auth/rotate-key": {
+        post: {
+          summary: "Rotate the account API key",
+          security: bearer,
+          responses: { 200: { description: "Returns the new account API key" }, 401: err }
         }
       },
       "/v1/sites": {
@@ -93,7 +116,15 @@ export function openApiSpec(origin) {
               properties: { name: { type: "string" }, domain: { type: "string", example: "mysite.com" } }
             })
           },
-          responses: { 200: { description: "Site created, not yet verified" }, 400: err, 401: err, 402: { description: "Plan site limit reached", ...json({ $ref: "#/components/schemas/Error" }) } }
+          responses: { 200: { description: "Site created, not yet verified" }, 400: err, 401: err }
+        }
+      },
+      "/v1/sites/{id}": {
+        delete: {
+          summary: "Delete a website and its logs",
+          security: bearer,
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          responses: { 200: { description: "Site deleted" }, 404: err }
         }
       },
       "/v1/sites/{id}/verify": {
@@ -103,13 +134,21 @@ export function openApiSpec(origin) {
             'Looks for your verification code in <meta name="cloudlogger-verify" content="CODE"> on the home page, or in /.well-known/cloudlogger-verify.txt.',
           security: bearer,
           parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
-          responses: { 200: { description: "{ verified: true|false }" }, 404: err }
+          responses: { 200: { description: "{ verified: true|false }" }, 404: err, 429: err }
+        }
+      },
+      "/v1/sites/{id}/rotate-key": {
+        post: {
+          summary: "Rotate a website's browser and server ingestion keys",
+          security: bearer,
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          responses: { 200: { description: "Updated site with fresh keys" }, 404: err }
         }
       },
       "/v1/sites/{id}/alerts": {
         post: {
           summary: "Set or clear the failure-alert email for a website",
-          description: 'Send { "email": "you@example.com" } to enable alerts, or { "email": "" } to turn them off. One email per website per 30 minutes at most.',
+          description: 'Send { "email": "you@example.com" } to enable alerts, or { "email": "" } to turn them off. Delivered via Cloudflare Email Service, at most once per 30 minutes.',
           security: bearer,
           parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
           requestBody: {
@@ -119,13 +158,12 @@ export function openApiSpec(origin) {
           responses: { 200: { description: "{ alert_email: string | null }" }, 400: err, 404: err }
         }
       },
-      "/v1/billing/status": {
-        get: {
-          summary: "Plan, limits and current usage",
-          description:
-            "Free: 1 website, 1,000 activities/month, 30-day history. Pro ($5/month via Whop): 10 websites, 50,000 activities/month, 1-year history.",
+      "/v1/sites/{id}/alerts/test": {
+        post: {
+          summary: "Send a test alert email via Cloudflare Email Service",
           security: bearer,
-          responses: { 200: { description: "Plan details with limits and usage" }, 401: err }
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          responses: { 200: { description: "Test email sent" }, 400: err, 404: err, 502: err, 503: err }
         }
       },
       "/v1/logs": {
@@ -133,13 +171,32 @@ export function openApiSpec(origin) {
           summary: "Record an activity",
           security: bearer,
           requestBody: { required: true, ...json({ $ref: "#/components/schemas/LogEntry" }) },
-          responses: { 200: { description: "Recorded" }, 400: err, 401: err, 403: err, 402: { description: "Monthly plan quota exceeded", ...json({ $ref: "#/components/schemas/Error" }) }, 413: err }
+          responses: { 200: { description: "Recorded" }, 400: err, 401: err, 403: err, 413: err, 429: err }
         },
         get: {
-          summary: "Read the latest 200 activities for one of your websites",
+          summary: "Read, filter, and paginate activities for one of your websites",
           security: bearer,
-          parameters: [{ name: "project_id", in: "query", required: true, schema: { type: "string" } }],
-          responses: { 200: { description: "Activities, newest first" }, 403: err }
+          parameters: [
+            { name: "project_id", in: "query", required: true, schema: { type: "string" } },
+            { name: "module_name", in: "query", required: false, schema: { type: "string" } },
+            { name: "status", in: "query", required: false, schema: { type: "string" } },
+            { name: "q", in: "query", required: false, schema: { type: "string" } },
+            { name: "before", in: "query", required: false, schema: { type: "string" } },
+            { name: "limit", in: "query", required: false, schema: { type: "integer", minimum: 1, maximum: 200 } }
+          ],
+          responses: { 200: { description: "Activities, newest first (X-Next-Cursor header when more exist)" }, 403: err }
+        }
+      },
+      "/v1/demo": {
+        get: {
+          summary: "Read the live public sandbox activity feed",
+          responses: { 200: { description: "Demo site and real D1 activity rows" } }
+        }
+      },
+      "/v1/demo/event": {
+        post: {
+          summary: "Send a real hashed activity to the public sandbox",
+          responses: { 200: { description: "Recorded sandbox event" }, 400: err, 429: err }
         }
       },
       "/mcp": {
@@ -152,4 +209,3 @@ export function openApiSpec(origin) {
     }
   };
 }
-

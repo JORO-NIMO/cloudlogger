@@ -7,11 +7,16 @@ CREATE TABLE IF NOT EXISTS users (
     email TEXT UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
     api_key TEXT UNIQUE NOT NULL,
-    plan TEXT DEFAULT 'free',
-    is_active_paid INTEGER DEFAULT 0,
-    whop_membership_id TEXT,
-    whop_user_id TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    token_hash TEXT UNIQUE NOT NULL,
+    expires_at DATETIME NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS sites (
@@ -21,10 +26,12 @@ CREATE TABLE IF NOT EXISTS sites (
     project_id TEXT UNIQUE NOT NULL,
     domain TEXT NOT NULL,
     verify_token TEXT NOT NULL,      -- secret the owner places on their site to prove ownership
-    ingest_key TEXT UNIQUE NOT NULL, -- key that can only send activity for this one site
+    ingest_key TEXT UNIQUE NOT NULL, -- browser key (cl_site_...): origin-locked to this domain
+    server_key TEXT UNIQUE,          -- server key (cl_srv_...): backend/CLI ingestion without Origin
     verified_at DATETIME,            -- NULL until ownership is proven
     alert_email TEXT,                -- where failure alerts are sent (NULL = off)
     last_alert_at DATETIME,          -- cooldown marker: when the last failure alert went out
+    last_alert_error TEXT,           -- last email delivery error (NULL when healthy)
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
 );
@@ -42,19 +49,16 @@ CREATE TABLE IF NOT EXISTS system_logs (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE IF NOT EXISTS usage (
-    user_id TEXT NOT NULL,
-    month TEXT NOT NULL,             -- UTC "YYYY-MM"
-    log_count INTEGER NOT NULL DEFAULT 0,
-    PRIMARY KEY (user_id, month)
-);
-
 CREATE INDEX IF NOT EXISTS idx_logs_project_module ON system_logs(project_id, module_name);
+CREATE INDEX IF NOT EXISTS idx_logs_project_created ON system_logs(project_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_logs_project_status ON system_logs(project_id, status);
 CREATE INDEX IF NOT EXISTS idx_logs_created_at ON system_logs(created_at);
 CREATE INDEX IF NOT EXISTS idx_sites_user_id ON sites(user_id);
 CREATE INDEX IF NOT EXISTS idx_sites_project_id ON sites(project_id);
 CREATE INDEX IF NOT EXISTS idx_sites_domain ON sites(domain);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_sites_ingest_key ON sites(ingest_key);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_sites_server_key ON sites(server_key);
 CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
 CREATE INDEX IF NOT EXISTS idx_users_api_key ON users(api_key);
-CREATE INDEX IF NOT EXISTS idx_usage_month ON usage(month);
+CREATE INDEX IF NOT EXISTS idx_sessions_token_hash ON sessions(token_hash);
+CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
