@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CloudLogger Docs</title>
+  <meta name="description" content="Developer documentation for CloudLogger REST API, MCP, Code Mode, and llms.txt." />
+  <link rel="icon" href="/SafeSpacesLogo.png" type="image/png" />
+  <style>
+    :root {
+      --navy: #0a1931; --navy-2: #14294d; --orange: #ff6a00; --orange-text: #b93c00;
+      --white: #ffffff; --soft: #f4f6fa; --line: #dbe1ec; --ink: #0a1931; --muted: #4a5a78;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); background: var(--soft); line-height: 1.6; }
+    a { color: var(--orange-text); }
+    .wrap { width: min(980px, 100% - 2.5rem); margin-inline: auto; }
+
+    header.top { background: var(--navy); color: var(--white); position: sticky; top: 0; z-index: 20; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 0; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: .7rem; text-decoration: none; color: #fff; font-weight: 800; font-size: 1.25rem; }
+    .brand img { height: 38px; width: auto; border-radius: 6px; background: var(--white); padding: 2px; }
+    .nav { display: flex; gap: .9rem; align-items: center; flex-wrap: wrap; }
+    .nav a { color: #dbe4f3; text-decoration: none; font-weight: 600; font-size: .95rem; }
+    .nav a:hover { color: var(--orange); }
+
+    main { padding: 2.2rem 0 3.5rem; }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 .4rem; }
+    h2 { font-size: 1.35rem; margin: 0 0 .7rem; }
+    h3 { font-size: 1.05rem; margin: 1.1rem 0 .4rem; }
+    p { margin: 0 0 .8rem; color: var(--muted); }
+    .card { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.3rem 1.4rem; margin-bottom: 1.1rem; }
+    .pills { display: flex; gap: .5rem; flex-wrap: wrap; margin: .8rem 0 1.4rem; }
+    .pill { display: inline-block; background: var(--white); border: 1px solid var(--line); border-radius: 999px; padding: .35rem .85rem; font-size: .88rem; font-weight: 700; text-decoration: none; color: var(--navy); }
+    .pill:hover { border-color: var(--orange); color: var(--orange-text); }
+    code { background: #edf1f8; padding: .12rem .4rem; border-radius: 5px; font-size: .88em; color: var(--navy); }
+    pre { position: relative; background: var(--navy); color: #f4f6fa; padding: 1rem; border-radius: 10px; overflow-x: auto; font-size: .84rem; margin: .5rem 0 .9rem; }
+    pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+    .copy { position: absolute; top: .55rem; right: .55rem; background: var(--orange); color: var(--navy); border: none; border-radius: 999px; padding: .28rem .75rem; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: .5rem; font-size: .92rem; }
+    th { text-align: left; background: var(--navy); color: #fff; padding: .55rem .75rem; }
+    td { padding: .55rem .75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .table-wrap { overflow-x: auto; }
+
+    footer.site { background: var(--navy); color: #c7d2e6; padding: 1.5rem 0; font-size: .9rem; }
+    footer.site a { color: #fff; text-decoration: none; }
+    footer.site a:hover { color: var(--orange); text-decoration: underline; }
+    .fbottom { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .fbrand { color: #fff; font-weight: 800; }
+    .fbottom nav { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="brand" href="/">
+        <img src="/SafeSpacesLogo.png" alt="" width="38" height="38" />
+        <span>CloudLogger</span>
+      </a>
+      <nav class="nav" aria-label="Docs navigation">
+        <a href="#quickstart">Quickstart</a>
+        <a href="#api">REST API</a>
+        <a href="#mcp">MCP</a>
+        <a href="#codemode">Code Mode</a>
+        <a href="#agents">llms.txt</a>
+        <a href="/">Dashboard</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Developer Docs</h1>
+    <p>Base API: <code>https://serverless-logger-api.joronimoamanya.workers.dev</code></p>
+    <div class="pills">
+      <a class="pill" href="/llms.txt">/llms.txt</a>
+      <a class="pill" href="/llm.txt">/llm.txt</a>
+      <a class="pill" href="https://serverless-logger-api.joronimoamanya.workers.dev/v1/openapi.json" target="_blank" rel="noopener noreferrer">OpenAPI JSON</a>
+      <a class="pill" href="https://serverless-logger-api.joronimoamanya.workers.dev/v1/sdk.js" target="_blank" rel="noopener noreferrer">ESM SDK</a>
+      <a class="pill" href="https://serverless-logger-api.joronimoamanya.workers.dev/v1/sdk.d.ts" target="_blank" rel="noopener noreferrer">TypeScript Types</a>
+      <a class="pill" href="https://github.com/JORO-NIMO/cloudlogger" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+
+    <section class="card" id="quickstart">
+      <h2>Quickstart</h2>
+      <h3>1. Browser (origin-locked <code>cl_site_…</code> key)</h3>
+      <pre><button class="copy" type="button">Copy</button><code>fetch("https://serverless-logger-api.joronimoamanya.workers.dev/v1/logs", {
+  method: "POST",
+  headers: {
+    "Authorization": "Bearer cl_site_YOUR_BROWSER_KEY",
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    project_id: "my-site-1a2b3c4d",
+    module_name: "Checkout",
+    action: "Order placed",
+    status: "SUCCESS",
+    payload: { total: 49, currency: "USD" }
+  })
+});</code></pre>
+
+      <h3>2. Server / CLI (<code>cl_srv_…</code> key, no Origin header required)</h3>
+      <pre><button class="copy" type="button">Copy</button><code>curl -X POST "https://serverless-logger-api.joronimoamanya.workers.dev/v1/logs" \
+  -H "Authorization: Bearer cl_srv_YOUR_SERVER_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "project_id": "my-site-1a2b3c4d",
+    "module_name": "Payments",
+    "action": "Card declined",
+    "status": "FAILED",
+    "actor": "user@example.com",
+    "metadata": { "ip_address": "198.51.100.14" },
+    "payload": { "code": "insufficient_funds" }
+  }'</code></pre>
+
+      <h3>3. Zero-dependency ESM SDK</h3>
+      <pre><button class="copy" type="button">Copy</button><code>import { CloudLogger } from "https://serverless-logger-api.joronimoamanya.workers.dev/v1/sdk.js";
+
+const cl = new CloudLogger({ apiKey: process.env.CLOUDLOGGER_KEY });
+const sites = await cl.listSites();
+const { data, nextCursor } = await cl.getLogs({ project_id: sites[0].project_id, status: "failure" });</code></pre>
+    </section>
+
+    <section class="card" id="api">
+      <h2>REST API</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>POST</td><td><code>/v1/auth/register</code></td><td>Public</td><td>Create account (returns 30-day <code>cl_sess_…</code> + <code>cl_live_…</code>)</td></tr>
+            <tr><td>POST</td><td><code>/v1/auth/login</code></td><td>Public</td><td>Log in</td></tr>
+            <tr><td>POST</td><td><code>/v1/auth/logout</code></td><td>Session</td><td>Revoke session</td></tr>
+            <tr><td>GET</td><td><code>/v1/auth/me</code></td><td>Account</td><td>Current account &amp; API key</td></tr>
+            <tr><td>POST</td><td><code>/v1/auth/rotate-key</code></td><td>Account</td><td>Rotate account API key</td></tr>
+            <tr><td>GET / POST</td><td><code>/v1/sites</code></td><td>Account</td><td>List or add websites</td></tr>
+            <tr><td>DELETE</td><td><code>/v1/sites/:id</code></td><td>Account</td><td>Delete website and its logs</td></tr>
+            <tr><td>POST</td><td><code>/v1/sites/:id/verify</code></td><td>Account</td><td>Verify meta tag or <code>/.well-known/cloudlogger-verify.txt</code></td></tr>
+            <tr><td>POST</td><td><code>/v1/sites/:id/rotate-key</code></td><td>Account</td><td>Rotate browser &amp; server keys</td></tr>
+            <tr><td>POST</td><td><code>/v1/sites/:id/alerts</code></td><td>Account</td><td>Set or clear alert email (sent from <code>clogger@safespaceshub.com</code>)</td></tr>
+            <tr><td>POST</td><td><code>/v1/sites/:id/alerts/test</code></td><td>Account</td><td>Send test alert email</td></tr>
+            <tr><td>POST</td><td><code>/v1/logs</code></td><td>Site / Account</td><td>Record activity (<code>actor</code> &amp; <code>ip_address</code> HMAC-hashed)</td></tr>
+            <tr><td>GET</td><td><code>/v1/logs</code></td><td>Account</td><td>Filter (<code>project_id</code>, <code>module_name</code>, <code>status</code>, <code>q</code>, <code>before</code>, <code>limit</code>; returns <code>X-Next-Cursor</code>)</td></tr>
+            <tr><td>GET / POST</td><td><code>/v1/demo</code>, <code>/v1/demo/event</code></td><td>Public</td><td>Live D1 sandbox</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="mcp">
+      <h2>MCP Server (AI Agents)</h2>
+      <p>JSON-RPC 2.0 over HTTP POST at <code>/mcp</code> with your account key (<code>cl_live_…</code>).</p>
+      <pre><button class="copy" type="button">Copy</button><code>{
+  "mcpServers": {
+    "cloudlogger": {
+      "url": "https://serverless-logger-api.joronimoamanya.workers.dev/mcp",
+      "headers": {
+        "Authorization": "Bearer cl_live_YOUR_ACCOUNT_KEY"
+      }
+    }
+  }
+}</code></pre>
+      <p>Tools: <code>list_sites</code>, <code>add_site</code>, <code>verify_site</code>, <code>delete_site</code>, <code>set_alert_email</code>, <code>get_activity</code>, <code>record_activity</code>, <code>search</code>, <code>execute</code>.</p>
+    </section>
+
+    <section class="card" id="codemode">
+      <h2>Code Mode (<code>?codemode=search_and_execute</code>)</h2>
+      <p>Reduces agent context window usage to 2 tools: <code>search</code> (inspects OpenAPI + TypeScript SDK) and <code>execute</code> (runs multi-step pipelines in one call with <code>$0.path</code> output references).</p>
+      <pre><button class="copy" type="button">Copy</button><code>{
+  "mcpServers": {
+    "cloudlogger": {
+      "url": "https://serverless-logger-api.joronimoamanya.workers.dev/mcp?codemode=search_and_execute",
+      "headers": {
+        "Authorization": "Bearer cl_live_YOUR_ACCOUNT_KEY"
+      }
+    }
+  }
+}</code></pre>
+      <h3>Example <code>execute</code> call</h3>
+      <pre><button class="copy" type="button">Copy</button><code>{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "execute",
+    "arguments": {
+      "steps": [
+        { "call": "list_sites" },
+        {
+          "call": "get_activity",
+          "args": {
+            "project_id": "$0.sites[0].project_id",
+            "status": "failure",
+            "limit": 10
+          }
+        }
+      ]
+    }
+  }
+}</code></pre>
+    </section>
+
+    <section class="card" id="agents">
+      <h2>Machine-Readable Endpoints</h2>
+      <ul>
+        <li><code>https://cloudlogger.safespaceshub.com/llms.txt</code> (and <code>/llm.txt</code>)</li>
+        <li><code>https://serverless-logger-api.joronimoamanya.workers.dev/llms.txt</code> (and <code>/llm.txt</code>)</li>
+        <li><code>https://serverless-logger-api.joronimoamanya.workers.dev/v1/openapi.json</code></li>
+        <li><code>https://serverless-logger-api.joronimoamanya.workers.dev/v1/sdk.js</code> &amp; <code>/v1/sdk.d.ts</code></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap fbottom">
+      <span class="fbrand">CloudLogger</span>
+      <nav aria-label="Links">
+        <a href="/docs">Docs</a><span>•</span>
+        <a href="https://github.com/JORO-NIMO/cloudlogger" target="_blank" rel="noopener noreferrer">GitHub</a><span>•</span>
+        <a href="https://safespaceshub.com/terms">Terms and Conditions</a><span>•</span>
+        <a href="https://safespaceshub.com/cookies">Cookie Policies</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.copy').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var code = btn.nextElementSibling && btn.nextElementSibling.textContent;
+        if (!code) return;
+        navigator.clipboard.writeText(code).then(function () {
+          btn.textContent = 'Copied';
+          setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

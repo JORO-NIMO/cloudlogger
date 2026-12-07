@@ -7,6 +7,7 @@
 
 import { openApiSpec } from "./openapi.js";
 import { handleMcp } from "./mcp.js";
+import { llmsTxt, sdkJs, sdkDts } from "./agent-assets.js";
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
 const PBKDF2_ITERATIONS = 100000;
@@ -511,6 +512,27 @@ async function handleRequest(request, env, ctx = null) {
     return respond(openApiSpec(url.origin));
   }
 
+  if (request.method === "GET" && (pathname === "/llms.txt" || pathname === "/llm.txt")) {
+    return new Response(llmsTxt(url.origin, env.APP_URL || "https://cloudlogger.safespaceshub.com"), {
+      status: 200,
+      headers: { "Content-Type": "text/plain; charset=utf-8", ...corsHeaders }
+    });
+  }
+
+  if (request.method === "GET" && pathname === "/v1/sdk.js") {
+    return new Response(sdkJs(url.origin), {
+      status: 200,
+      headers: { "Content-Type": "application/javascript; charset=utf-8", ...corsHeaders }
+    });
+  }
+
+  if (request.method === "GET" && pathname === "/v1/sdk.d.ts") {
+    return new Response(sdkDts(), {
+      status: 200,
+      headers: { "Content-Type": "text/plain; charset=utf-8", ...corsHeaders }
+    });
+  }
+
   // ---- Live Demo Sandbox (real D1 + real HMAC hashing) ------------------
   if (request.method === "GET" && pathname === "/v1/demo") {
     await ensureDemoSeeded(env);
@@ -698,7 +720,9 @@ async function handleRequest(request, env, ctx = null) {
       }
       return { status: res.status, data };
     };
-    const result = await handleMcp(request, callApi);
+    const cmParam = (url.searchParams.get("codemode") || "").toLowerCase();
+    const codeMode = cmParam === "search_and_execute" || cmParam === "on" || cmParam === "1" || cmParam === "true";
+    const result = await handleMcp(request, callApi, { codeMode, spec: openApiSpec(url.origin) });
     if (result.body === null) return new Response(null, { status: result.status, headers: corsHeaders });
     return respond(result.body, result.status);
   }

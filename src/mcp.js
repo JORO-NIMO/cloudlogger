@@ -1,6 +1,9 @@
-// Model Context Protocol (MCP) server for CloudLogger.
-// Speaks JSON-RPC 2.0 over HTTP POST at /mcp. Every tool runs as the account
-// whose key was sent, so it can only touch that account's own websites.
+// Model Context Protocol (MCP) server for CloudLogger with Code Mode support.
+// - Standard mode: POST /mcp (exposes all tools directly)
+// - Code Mode:     POST /mcp?codemode=search_and_execute (2 tools: search + execute)
+// Every call runs as the account whose Bearer key was sent.
+
+import { sdkDts } from "./agent-assets.js";
 
 const PROTOCOL_VERSION = "2025-03-26";
 
@@ -86,6 +89,47 @@ export const TOOLS = [
   }
 ];
 
+export const CODE_MODE_TOOLS = [
+  {
+    name: "search",
+    description:
+      "Search CloudLogger's OpenAPI specification, available operations, and TypeScript SDK definitions by keyword.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Keyword, e.g. sites, logs, alerts, verify, sdk" }
+      }
+    }
+  },
+  {
+    name: "execute",
+    description:
+      "Execute a multi-step CloudLogger pipeline in one round-trip. Reference earlier step outputs using $0.path.to.value syntax (e.g. $0.sites[0].project_id). Max 10 steps.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        steps: {
+          type: "array",
+          maxItems: 10,
+          items: {
+            type: "object",
+            properties: {
+              call: {
+                type: "string",
+                description:
+                  "Operation name: list_sites, add_site, verify_site, delete_site, set_alert_email, get_activity, record_activity"
+              },
+              args: { type: "object", description: "Arguments for the operation (supports $N.path references)" }
+            },
+            required: ["call"]
+          }
+        }
+      },
+      required: ["steps"]
+    }
+  }
+];
+
 const rpcResult = (id, result) => ({ status: 200, body: { jsonrpc: "2.0", id, result } });
 const rpcError = (id, code, message) => ({ status: 200, body: { jsonrpc: "2.0", id, error: { code, message } } });
 
@@ -94,54 +138,126 @@ const textResult = (value, isError = false) => ({
   isError
 });
 
-async function runTool(name, args, callApi) {
-  const a = args && typeof args === "object" ? args : {};
-  const done = ({ status, data }) =>
-    status >= 400 ? textResult((data && data.error) || `Request failed (${status})`, true) : textResult(data);
+/** Resolves "$0.sites[0].project_id" references against previous step results. */
+function resolveRef(value, results) {
+  if (typeof value === "string") {
+    const match = value.match(/^\$(\d+)(?:\.(.+))?$/);
+    if (!match) return value;
+    let cur = results[Number(match[1])];
+    if (!match[2]) return cur;
+    const tokens = match[2].replace(/\[(\d+)\]/g, ".$1").split(".").filter(Boolean);
+    for (const tok of tokens) {
+      if (cur == null || typeof cur !== "object") return undefined;
+      cur = cur[tok];
+    }
+    return cur;
+  }
+  if (Array.isArray(value)) return value.map((v) => resolveRef(v, results));
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) out[k] = resolveRef(v, results);
+    return out;
+  }
+  return value;
+}
 
+async function runOperation(name, args, callApi) {
+  const a = args && typeof args === "object" ? args : {};
   switch (name) {
     case "list_sites":
-      return done(await callApi("/v1/sites"));
+      return callApi("/v1/sites");
     case "add_site":
-      return done(await callApi("/v1/sites", "POST", { name: a.name, domain: a.domain }));
+      return callApi("/v1/sites", "POST", { name: a.name, domain: a.domain });
     case "verify_site":
-      if (!a.site_id) return textResult("site_id is required", true);
-      return done(await callApi(`/v1/sites/${encodeURIComponent(a.site_id)}/verify`, "POST"));
+      if (!a.site_id) return { status: 400, data: { error: "site_id is required" } };
+      return callApi(`/v1/sites/${encodeURIComponent(a.site_id)}/verify`, "POST");
     case "delete_site":
-      if (!a.site_id) return textResult("site_id is required", true);
-      return done(await callApi(`/v1/sites/${encodeURIComponent(a.site_id)}`, "DELETE"));
+      if (!a.site_id) return { status: 400, data: { error: "site_id is required" } };
+      return callApi(`/v1/sites/${encodeURIComponent(a.site_id)}`, "DELETE");
     case "set_alert_email":
-      if (!a.site_id) return textResult("site_id is required", true);
-      return done(await callApi(`/v1/sites/${encodeURIComponent(a.site_id)}/alerts`, "POST", { email: a.email ?? "" }));
+      if (!a.site_id) return { status: 400, data: { error: "site_id is required" } };
+      return callApi(`/v1/sites/${encodeURIComponent(a.site_id)}/alerts`, "POST", { email: a.email ?? "" });
     case "get_activity": {
-      if (!a.project_id) return textResult("project_id is required", true);
+      if (!a.project_id) return { status: 400, data: { error: "project_id is required" } };
       const limit = Math.min(Math.max(parseInt(a.limit, 10) || 20, 1), 200);
       const qs = new URLSearchParams({ project_id: a.project_id, limit: String(limit) });
       if (a.module_name) qs.set("module_name", String(a.module_name));
       if (a.status) qs.set("status", String(a.status));
       if (a.q) qs.set("q", String(a.q));
-      const res = await callApi(`/v1/logs?${qs.toString()}`);
-      if (res.status >= 400 || !Array.isArray(res.data)) return done(res);
-      return textResult(res.data);
+      return callApi(`/v1/logs?${qs.toString()}`);
     }
     case "record_activity":
-      return done(
-        await callApi("/v1/logs", "POST", {
-          project_id: a.project_id,
-          module_name: a.area,
-          action: a.what_happened,
-          status: a.result,
-          ...(a.actor ? { actor: a.actor } : {}),
-          ...(a.payload && typeof a.payload === "object" ? { payload: a.payload } : {})
-        })
-      );
+      return callApi("/v1/logs", "POST", {
+        project_id: a.project_id,
+        module_name: a.area,
+        action: a.what_happened,
+        status: a.result,
+        ...(a.actor ? { actor: a.actor } : {}),
+        ...(a.payload && typeof a.payload === "object" ? { payload: a.payload } : {})
+      });
     default:
       return null;
   }
 }
 
+async function runTool(name, args, callApi, spec) {
+  const a = args && typeof args === "object" ? args : {};
+  const done = ({ status, data }) =>
+    status >= 400 ? textResult((data && data.error) || `Request failed (${status})`, true) : textResult(data);
+
+  if (name === "search") {
+    const q = String(a.query || "").trim().toLowerCase();
+    const matchedTools = TOOLS.filter(
+      (t) => !q || t.name.toLowerCase().includes(q) || t.description.toLowerCase().includes(q)
+    );
+    const matchedPaths = {};
+    for (const [p, def] of Object.entries(spec?.paths || {})) {
+      if (!q || p.toLowerCase().includes(q) || JSON.stringify(def).toLowerCase().includes(q)) {
+        matchedPaths[p] = def;
+      }
+    }
+    return textResult({
+      query: q || "*",
+      operations: matchedTools,
+      endpoints: matchedPaths,
+      ...(q === "sdk" || q === "types" || !q ? { sdk_types: sdkDts() } : {})
+    });
+  }
+
+  if (name === "execute") {
+    if (!Array.isArray(a.steps) || a.steps.length === 0) {
+      return textResult("steps must be a non-empty array", true);
+    }
+    if (a.steps.length > 10) {
+      return textResult("Maximum 10 steps per execute call", true);
+    }
+    const results = [];
+    for (let i = 0; i < a.steps.length; i++) {
+      const step = a.steps[i];
+      if (!step || typeof step.call !== "string") {
+        return textResult(`Step ${i} is missing a valid 'call' operation name`, true);
+      }
+      const resolvedArgs = resolveRef(step.args || {}, results);
+      const res = await runOperation(step.call, resolvedArgs, callApi);
+      if (res === null) return textResult(`Step ${i}: unknown operation '${step.call}'`, true);
+      if (res.status >= 400) {
+        return textResult(
+          { failed_step: i, call: step.call, status: res.status, error: res.data?.error || "Request failed", prior_results: results },
+          true
+        );
+      }
+      results.push(res.data);
+    }
+    return textResult({ steps_executed: results.length, results });
+  }
+
+  const res = await runOperation(name, a, callApi);
+  if (res === null) return null;
+  return done(res);
+}
+
 /** Returns { status, body } where body is null for notifications. */
-export async function handleMcp(request, callApi) {
+export async function handleMcp(request, callApi, { codeMode = false, spec = null } = {}) {
   let msg;
   try {
     msg = await request.json();
@@ -154,21 +270,24 @@ export async function handleMcp(request, callApi) {
   const { id, method, params } = msg;
   if (id === undefined) return { status: 202, body: null };
 
+  const activeTools = codeMode ? CODE_MODE_TOOLS : [...TOOLS, ...CODE_MODE_TOOLS];
+
   switch (method) {
     case "initialize":
       return rpcResult(id, {
         protocolVersion: PROTOCOL_VERSION,
         capabilities: { tools: {} },
-        serverInfo: { name: "cloudlogger", version: "2.1.0" },
-        instructions:
-          "Manage CloudLogger websites, alerts, and activity. A website must be verified before it can record activity."
+        serverInfo: { name: "cloudlogger", version: "2.2.0" },
+        instructions: codeMode
+          ? "Code Mode active: use search() to inspect CloudLogger operations/OpenAPI/SDK, and execute({ steps }) to chain operations in one round-trip."
+          : "Manage CloudLogger websites, alerts, and activity. Append ?codemode=search_and_execute to /mcp for minimal 2-tool Code Mode."
       });
     case "ping":
       return rpcResult(id, {});
     case "tools/list":
-      return rpcResult(id, { tools: TOOLS });
+      return rpcResult(id, { tools: activeTools });
     case "tools/call": {
-      const result = await runTool(params && params.name, params && params.arguments, callApi);
+      const result = await runTool(params && params.name, params && params.arguments, callApi, spec);
       if (result === null) return rpcError(id, -32602, `Unknown tool: ${params && params.name}`);
       return rpcResult(id, result);
     }

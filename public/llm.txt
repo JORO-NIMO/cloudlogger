@@ -1,0 +1,46 @@
+# CloudLogger
+
+> Free, open-source, privacy-first activity logging on Cloudflare (Workers + D1 + Email Service + Pages).
+> Personal data (actor, ip_address) is HMAC-SHA256 hashed before storage. Websites must prove ownership before logging.
+
+## URLs
+- Dashboard: https://cloudlogger.safespaceshub.com
+- Developer Docs: https://cloudlogger.safespaceshub.com/docs
+- API Base: https://serverless-logger-api.joronimoamanya.workers.dev
+- OpenAPI 3.0 Spec: https://serverless-logger-api.joronimoamanya.workers.dev/v1/openapi.json
+- ESM SDK: https://serverless-logger-api.joronimoamanya.workers.dev/v1/sdk.js
+- TypeScript Types: https://serverless-logger-api.joronimoamanya.workers.dev/v1/sdk.d.ts
+- Repository (MIT): https://github.com/JORO-NIMO/cloudlogger
+
+## Authentication
+Send `Authorization: Bearer <token>`:
+- `cl_sess_...` — 30-day dashboard session (from `POST /v1/auth/login` or `/v1/auth/register`)
+- `cl_live_...` — Account API key (full account access + MCP)
+- `cl_site_...` — Browser ingest key (only `POST /v1/logs`, strictly requires matching `Origin` header)
+- `cl_srv_...` — Server ingest key (only `POST /v1/logs`, no `Origin` header required)
+
+## AI Agents — MCP & Code Mode
+- Standard MCP (JSON-RPC 2.0): `POST https://serverless-logger-api.joronimoamanya.workers.dev/mcp`
+- Code Mode MCP (2 tools: `search` + `execute`): `POST https://serverless-logger-api.joronimoamanya.workers.dev/mcp?codemode=search_and_execute`
+- Auth header: `Authorization: Bearer cl_live_YOUR_ACCOUNT_KEY`
+
+### Code Mode Tools
+1. `search({ query })` — Searches CloudLogger's OpenAPI spec and typed SDK methods by keyword.
+2. `execute({ steps })` — Runs a multi-step pipeline of CloudLogger operations in one call, passing outputs between steps with `$0.sites[0].project_id` syntax.
+
+## Core REST Endpoints
+- `POST /v1/auth/register` — Create account (`{ email, password }`)
+- `POST /v1/auth/login` — Log in (`{ email, password }`)
+- `POST /v1/auth/logout` — Revoke session
+- `GET /v1/auth/me` — Current account & API key
+- `POST /v1/auth/rotate-key` — Rotate account API key
+- `GET /v1/sites` — List websites
+- `POST /v1/sites` — Add website (`{ name, domain }`)
+- `DELETE /v1/sites/:id` — Delete website and its logs
+- `POST /v1/sites/:id/verify` — Verify ownership via meta tag or `/.well-known/cloudlogger-verify.txt`
+- `POST /v1/sites/:id/rotate-key` — Rotate browser & server site keys
+- `POST /v1/sites/:id/alerts` — Set or clear failure-alert email (`{ email }`)
+- `POST /v1/sites/:id/alerts/test` — Send test alert from `clogger@safespaceshub.com`
+- `POST /v1/logs` — Record activity (`{ project_id, module_name, action, status, event_type?, actor?, metadata?: { ip_address? }, payload? }`)
+- `GET /v1/logs?project_id=...&module_name=...&status=failure|success&q=...&before=...&limit=50` — Query, filter, paginate logs (`X-Next-Cursor` header)
+- `GET /v1/demo` / `POST /v1/demo/event` — Public live D1 sandbox

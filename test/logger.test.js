@@ -409,6 +409,73 @@ describe("Live demo sandbox, MCP & real SQL retention sweep", () => {
     expect((await delRes.json()).result.isError).toBe(false);
   });
 
+  it("supports Code Mode (?codemode=search_and_execute) with search and multi-step execute", async () => {
+    const { token } = await register("agent@example.com");
+    await verifiedSite(token, "agent-site.com", "Agent Site");
+
+    // tools/list collapses to 2 tools in Code Mode
+    const toolsRes = await call("/mcp?codemode=search_and_execute", {
+      token,
+      body: { jsonrpc: "2.0", id: 1, method: "tools/list" }
+    });
+    const names = (await toolsRes.json()).result.tools.map((t) => t.name);
+    expect(names).toEqual(["search", "execute"]);
+
+    // search returns matching OpenAPI endpoints and SDK types
+    const searchRes = await call("/mcp?codemode=search_and_execute", {
+      token,
+      body: { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "search", arguments: { query: "sdk" } } }
+    });
+    const searchText = (await searchRes.json()).result.content[0].text;
+    expect(searchText).toContain("declare class CloudLogger");
+
+    // execute chains list_sites -> record_activity -> get_activity in 1 call
+    const execRes = await call("/mcp?codemode=search_and_execute", {
+      token,
+      body: {
+        jsonrpc: "2.0",
+        id: 3,
+        method: "tools/call",
+        params: {
+          name: "execute",
+          arguments: {
+            steps: [
+              { call: "list_sites" },
+              {
+                call: "record_activity",
+                args: { project_id: "$0.sites[0].project_id", area: "Agent", what_happened: "Ran pipeline", result: "SUCCESS" }
+              },
+              {
+                call: "get_activity",
+                args: { project_id: "$0.sites[0].project_id", limit: 5 }
+              }
+            ]
+          }
+        }
+      }
+    });
+    const execPayload = JSON.parse((await execRes.json()).result.content[0].text);
+    expect(execPayload.steps_executed).toBe(3);
+    expect(execPayload.results[2][0].action).toBe("Ran pipeline");
+  });
+
+  it("serves /llms.txt, /llm.txt, /v1/sdk.js, and /v1/sdk.d.ts", async () => {
+    const llms = await call("/llms.txt", { method: "GET" });
+    expect(llms.status).toBe(200);
+    expect(await llms.text()).toContain("codemode=search_and_execute");
+
+    const llm = await call("/llm.txt", { method: "GET" });
+    expect(llm.status).toBe(200);
+
+    const sdk = await call("/v1/sdk.js", { method: "GET" });
+    expect(sdk.status).toBe(200);
+    expect(await sdk.text()).toContain("export class CloudLogger");
+
+    const dts = await call("/v1/sdk.d.ts", { method: "GET" });
+    expect(dts.status).toBe(200);
+    expect(await dts.text()).toContain("export declare class CloudLogger");
+  });
+
   it("deletes logs older than 1 year and expired sessions during retention sweep", async () => {
     const { token, user } = await register();
     const site = await verifiedSite(token);
