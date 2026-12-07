@@ -12,8 +12,8 @@ build step for the frontend.
 
 Live URLs:
 
-- API: `https://serverless-logger-api.joronimoamanya.workers.dev`
-- Dashboard: `https://cloudlogger.pages.dev`
+- API: `https://api-clogger.safespaceshub.com`
+- Dashboard: `https://cloudlogger.safespaceshub.com`
 
 ## Request lifecycle
 

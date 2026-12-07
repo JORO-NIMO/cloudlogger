@@ -6,10 +6,10 @@
 ## URLs
 - Dashboard: https://cloudlogger.safespaceshub.com
 - Developer Docs: https://cloudlogger.safespaceshub.com/docs
-- API Base: https://serverless-logger-api.joronimoamanya.workers.dev
-- OpenAPI 3.0 Spec: https://serverless-logger-api.joronimoamanya.workers.dev/v1/openapi.json
-- ESM SDK: https://serverless-logger-api.joronimoamanya.workers.dev/v1/sdk.js
-- TypeScript Types: https://serverless-logger-api.joronimoamanya.workers.dev/v1/sdk.d.ts
+- API Base: https://api-clogger.safespaceshub.com
+- OpenAPI 3.0 Spec: https://api-clogger.safespaceshub.com/v1/openapi.json
+- ESM SDK: https://api-clogger.safespaceshub.com/v1/sdk.js
+- TypeScript Types: https://api-clogger.safespaceshub.com/v1/sdk.d.ts
 - Repository (MIT): https://github.com/JORO-NIMO/cloudlogger
 
 ## Authentication
@@ -20,8 +20,8 @@ Send `Authorization: Bearer <token>`:
 - `cl_srv_...` — Server ingest key (only `POST /v1/logs`, no `Origin` header required)
 
 ## AI Agents — MCP & Code Mode
-- Standard MCP (JSON-RPC 2.0): `POST https://serverless-logger-api.joronimoamanya.workers.dev/mcp`
-- Code Mode MCP (2 tools: `search` + `execute`): `POST https://serverless-logger-api.joronimoamanya.workers.dev/mcp?codemode=search_and_execute`
+- Standard MCP (JSON-RPC 2.0): `POST https://api-clogger.safespaceshub.com/mcp`
+- Code Mode MCP (2 tools: `search` + `execute`): `POST https://api-clogger.safespaceshub.com/mcp?codemode=search_and_execute`
 - Auth header: `Authorization: Bearer cl_live_YOUR_ACCOUNT_KEY`
 
 ### Code Mode Tools

@@ -72,20 +72,20 @@
 
   <main class="wrap">
     <h1>Developer Docs</h1>
-    <p>Base API: <code>https://serverless-logger-api.joronimoamanya.workers.dev</code></p>
+    <p>Base API: <code>https://api-clogger.safespaceshub.com</code></p>
     <div class="pills">
       <a class="pill" href="/llms.txt">/llms.txt</a>
       <a class="pill" href="/llm.txt">/llm.txt</a>
-      <a class="pill" href="https://serverless-logger-api.joronimoamanya.workers.dev/v1/openapi.json" target="_blank" rel="noopener noreferrer">OpenAPI JSON</a>
-      <a class="pill" href="https://serverless-logger-api.joronimoamanya.workers.dev/v1/sdk.js" target="_blank" rel="noopener noreferrer">ESM SDK</a>
-      <a class="pill" href="https://serverless-logger-api.joronimoamanya.workers.dev/v1/sdk.d.ts" target="_blank" rel="noopener noreferrer">TypeScript Types</a>
+      <a class="pill" href="https://api-clogger.safespaceshub.com/v1/openapi.json" target="_blank" rel="noopener noreferrer">OpenAPI JSON</a>
+      <a class="pill" href="https://api-clogger.safespaceshub.com/v1/sdk.js" target="_blank" rel="noopener noreferrer">ESM SDK</a>
+      <a class="pill" href="https://api-clogger.safespaceshub.com/v1/sdk.d.ts" target="_blank" rel="noopener noreferrer">TypeScript Types</a>
       <a class="pill" href="https://github.com/JORO-NIMO/cloudlogger" target="_blank" rel="noopener noreferrer">GitHub</a>
     </div>
 
     <section class="card" id="quickstart">
       <h2>Quickstart</h2>
       <h3>1. Browser (origin-locked <code>cl_site_…</code> key)</h3>
-      <pre><button class="copy" type="button">Copy</button><code>fetch("https://serverless-logger-api.joronimoamanya.workers.dev/v1/logs", {
+      <pre><button class="copy" type="button">Copy</button><code>fetch("https://api-clogger.safespaceshub.com/v1/logs", {
   method: "POST",
   headers: {
     "Authorization": "Bearer cl_site_YOUR_BROWSER_KEY",
@@ -101,7 +101,7 @@
 });</code></pre>
 
       <h3>2. Server / CLI (<code>cl_srv_…</code> key, no Origin header required)</h3>
-      <pre><button class="copy" type="button">Copy</button><code>curl -X POST "https://serverless-logger-api.joronimoamanya.workers.dev/v1/logs" \
+      <pre><button class="copy" type="button">Copy</button><code>curl -X POST "https://api-clogger.safespaceshub.com/v1/logs" \
   -H "Authorization: Bearer cl_srv_YOUR_SERVER_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -115,7 +115,7 @@
   }'</code></pre>
 
       <h3>3. Zero-dependency ESM SDK</h3>
-      <pre><button class="copy" type="button">Copy</button><code>import { CloudLogger } from "https://serverless-logger-api.joronimoamanya.workers.dev/v1/sdk.js";
+      <pre><button class="copy" type="button">Copy</button><code>import { CloudLogger } from "https://api-clogger.safespaceshub.com/v1/sdk.js";
 
 const cl = new CloudLogger({ apiKey: process.env.CLOUDLOGGER_KEY });
 const sites = await cl.listSites();
@@ -153,7 +153,7 @@ const { data, nextCursor } = await cl.getLogs({ project_id: sites[0].project_id,
       <pre><button class="copy" type="button">Copy</button><code>{
   "mcpServers": {
     "cloudlogger": {
-      "url": "https://serverless-logger-api.joronimoamanya.workers.dev/mcp",
+      "url": "https://api-clogger.safespaceshub.com/mcp",
       "headers": {
         "Authorization": "Bearer cl_live_YOUR_ACCOUNT_KEY"
       }
@@ -169,7 +169,7 @@ const { data, nextCursor } = await cl.getLogs({ project_id: sites[0].project_id,
       <pre><button class="copy" type="button">Copy</button><code>{
   "mcpServers": {
     "cloudlogger": {
-      "url": "https://serverless-logger-api.joronimoamanya.workers.dev/mcp?codemode=search_and_execute",
+      "url": "https://api-clogger.safespaceshub.com/mcp?codemode=search_and_execute",
       "headers": {
         "Authorization": "Bearer cl_live_YOUR_ACCOUNT_KEY"
       }
@@ -204,9 +204,9 @@ const { data, nextCursor } = await cl.getLogs({ project_id: sites[0].project_id,
       <h2>Machine-Readable Endpoints</h2>
       <ul>
         <li><code>https://cloudlogger.safespaceshub.com/llms.txt</code> (and <code>/llm.txt</code>)</li>
-        <li><code>https://serverless-logger-api.joronimoamanya.workers.dev/llms.txt</code> (and <code>/llm.txt</code>)</li>
-        <li><code>https://serverless-logger-api.joronimoamanya.workers.dev/v1/openapi.json</code></li>
-        <li><code>https://serverless-logger-api.joronimoamanya.workers.dev/v1/sdk.js</code> &amp; <code>/v1/sdk.d.ts</code></li>
+        <li><code>https://api-clogger.safespaceshub.com/llms.txt</code> (and <code>/llm.txt</code>)</li>
+        <li><code>https://api-clogger.safespaceshub.com/v1/openapi.json</code></li>
+        <li><code>https://api-clogger.safespaceshub.com/v1/sdk.js</code> &amp; <code>/v1/sdk.d.ts</code></li>
       </ul>
     </section>
   </main>

@@ -5,7 +5,7 @@ assistant that can call tools can manage your websites and read their activity
 using your account key. The endpoint is JSON-RPC 2.0 over `POST`:
 
 ```
-POST https://serverless-logger-api.joronimoamanya.workers.dev/mcp
+POST https://api-clogger.safespaceshub.com/mcp
 Authorization: Bearer cl_live_YOUR_ACCOUNT_KEY
 Content-Type: application/json
 ```
@@ -20,12 +20,12 @@ Protocol version: `2025-03-26`.
 
 ```bash
 # Initialize
-curl -s -X POST "https://serverless-logger-api.joronimoamanya.workers.dev/mcp" \
+curl -s -X POST "https://api-clogger.safespaceshub.com/mcp" \
   -H "Authorization: Bearer cl_live_YOUR_KEY" -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}'
 
 # List tools
-curl -s -X POST "https://serverless-logger-api.joronimoamanya.workers.dev/mcp" \
+curl -s -X POST "https://api-clogger.safespaceshub.com/mcp" \
   -H "Authorization: Bearer cl_live_YOUR_KEY" -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
 ```

@@ -1,6 +1,6 @@
 # CloudLogger — API Reference
 
-Base URL (production): `https://serverless-logger-api.joronimoamanya.workers.dev`
+Base URL (production): `https://api-clogger.safespaceshub.com`
 
 All request and response bodies are JSON. Authentication is a single header:
 
@@ -9,7 +9,7 @@ Authorization: Bearer <key>
 ```
 
 A machine-readable OpenAPI 3.0 description is served at
-[`GET /v1/openapi.json`](https://serverless-logger-api.joronimoamanya.workers.dev/v1/openapi.json),
+[`GET /v1/openapi.json`](https://api-clogger.safespaceshub.com/v1/openapi.json),
 and a short endpoint index at `GET /v1/docs`.
 
 ## Keys
@@ -174,7 +174,7 @@ JSON-RPC 2.0 endpoint for AI assistants. See [MCP](MCP.md).
 ### cURL
 
 ```bash
-curl -X POST "https://serverless-logger-api.joronimoamanya.workers.dev/v1/logs" \
+curl -X POST "https://api-clogger.safespaceshub.com/v1/logs" \
   -H "Authorization: Bearer cl_site_YOUR_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -191,7 +191,7 @@ curl -X POST "https://serverless-logger-api.joronimoamanya.workers.dev/v1/logs" 
 ```js
 async function recordActivity(entry) {
   try {
-    const res = await fetch("https://serverless-logger-api.joronimoamanya.workers.dev/v1/logs", {
+    const res = await fetch("https://api-clogger.safespaceshub.com/v1/logs", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${process.env.CLOUDLOGGER_KEY}`,
@@ -214,7 +214,7 @@ async function recordActivity(entry) {
 import os
 import requests
 
-API = "https://serverless-logger-api.joronimoamanya.workers.dev/v1/logs"
+API = "https://api-clogger.safespaceshub.com/v1/logs"
 
 def record_activity(entry: dict) -> dict | None:
     try:
@@ -238,7 +238,7 @@ def record_activity(entry: dict) -> dict | None:
 
 ```html
 <script>
-  fetch("https://serverless-logger-api.joronimoamanya.workers.dev/v1/logs", {
+  fetch("https://api-clogger.safespaceshub.com/v1/logs", {
     method: "POST",
     headers: {
       Authorization: "Bearer cl_site_YOUR_KEY",
