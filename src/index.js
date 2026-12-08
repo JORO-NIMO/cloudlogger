@@ -376,6 +376,7 @@ async function sendAlertEmail(env, site, entry, { isTest = false } = {}) {
   }
   const fromEmail = env.ALERT_FROM_EMAIL || "clogger@safespaceshub.com";
   const fromName = env.ALERT_FROM_NAME || "CloudLogger";
+  const replyToEmail = env.ALERT_REPLY_TO || "info@safespaceshub.com";
   const appUrl = env.APP_URL || "https://cloudlogger.safespaceshub.com";
   const when = new Date().toISOString();
   const subject = isTest
@@ -392,7 +393,9 @@ async function sendAlertEmail(env, site, entry, { isTest = false } = {}) {
     `What happened: ${entry.action}`,
     `Result: ${entry.status}`,
     "",
-    `Open CloudLogger: ${appUrl}`
+    `Open CloudLogger: ${appUrl}`,
+    "",
+    `You received this transactional alert because failure notifications are enabled for ${site.domain}. To turn off alerts, clear your alert email in the CloudLogger dashboard.`
   ].join("\n");
 
   const html = [
@@ -410,16 +413,21 @@ async function sendAlertEmail(env, site, entry, { isTest = false } = {}) {
     `<tr><td style="padding:8px;border-bottom:1px solid #dbe1ec;color:#4a5a78;">Result</td><td style="padding:8px;border-bottom:1px solid #dbe1ec;"><strong>${escapeHtml(entry.status)}</strong></td></tr>`,
     `</table>`,
     `<a href="${escapeHtml(appUrl)}" style="display:inline-block;background:#ff6a00;color:#0a1931;font-weight:700;text-decoration:none;padding:10px 18px;border-radius:999px;">Open CloudLogger</a>`,
+    `<p style="margin:20px 0 0;font-size:12px;color:#4a5a78;">You received this transactional alert because failure notifications are enabled for ${escapeHtml(site.domain)}. To turn off alerts, clear your alert email in <a href="${escapeHtml(appUrl)}" style="color:#4a5a78;">CloudLogger</a>.</p>`,
     `</div>`
   ].join("");
 
   try {
     const result = await env.EMAIL.send({
       from: { email: fromEmail, name: fromName },
+      replyTo: { email: replyToEmail, name: fromName },
       to: site.alert_email,
       subject,
       text,
-      html
+      html,
+      headers: {
+        "List-Unsubscribe": `<${appUrl}>`
+      }
     });
     return { ok: true, messageId: result?.messageId ?? null };
   } catch (err) {

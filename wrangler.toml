@@ -18,6 +18,7 @@ APP_URL = "https://cloudlogger.safespaceshub.com"
 # Requires safespaceshub.com to be onboarded onto Cloudflare Email Sending.
 ALERT_FROM_EMAIL = "clogger@safespaceshub.com"
 ALERT_FROM_NAME = "CloudLogger"
+ALERT_REPLY_TO = "info@safespaceshub.com"
 
 # Workers Logs and automatic Traces for production observability.
 [observability]
