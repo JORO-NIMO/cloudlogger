@@ -398,8 +398,13 @@ async function sendAlertEmail(env, site, entry, { isTest = false } = {}) {
     `You received this transactional alert because failure notifications are enabled for ${site.domain}. To turn off alerts, clear your alert email in the CloudLogger dashboard.`
   ].join("\n");
 
+  const logoUrl = `${appUrl.replace(/\/+$/, "")}/SafeSpacesLogo.png`;
   const html = [
     `<div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#0a1931;max-width:560px;margin:0 auto;padding:20px;">`,
+    `<div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid #dbe1ec;">`,
+    `<img src="${escapeHtml(logoUrl)}" alt="CloudLogger" width="36" height="36" style="border-radius:8px;display:block;" />`,
+    `<span style="font-size:18px;font-weight:800;color:#0a1931;">CloudLogger</span>`,
+    `</div>`,
     `<h2 style="margin:0 0 12px;color:#0a1931;">${isTest ? "CloudLogger Test Alert" : "Failure Alert on " + escapeHtml(site.domain)}</h2>`,
     `<p style="margin:0 0 16px;">${
       isTest
